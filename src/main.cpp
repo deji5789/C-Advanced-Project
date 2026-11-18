@@ -80,14 +80,16 @@ int main(int argc, char **argv) {
 
   // 6. Receive data from the client and send a reply
   char buffer[1024] = {0};
-  recv(client_socket, buffer, sizeof(buffer), 0);
-  // std::cout << "Client says: " << buffer << "\n";
+  int received = 0;
 
-  //Split the reply command into a string vector by a delimeter
-  for (const auto& command: split(buffer,"\n")){
+  while (received > 0){
+    received = recv(client_socket, buffer, sizeof(buffer), 0);
     const char* reply = "+PONG\r\n";
     send(client_socket, reply, strlen(reply), 0);
   }
+
+
+
 
 
   // Close Sockets
