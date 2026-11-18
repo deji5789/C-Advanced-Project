@@ -8,6 +8,24 @@
 #include <arpa/inet.h>
 #include <netdb.h>
 
+
+// Splits a string by a delimter 
+std::vector<std::string> split(const std::string& str, const std::string& delimiter) {
+    std::vector<std::string> tokens;
+    size_t start = 0;
+    size_t end = str.find(delimiter);
+
+    while (end != std::string::npos) {
+        tokens.push_back(str.substr(start, end - start));
+        start = end + delimiter.length();
+        end = str.find(delimiter, start);
+    }
+    // Add the final token after the last delimiter
+    tokens.push_back(str.substr(start));
+    return tokens;
+}
+
+
 int main(int argc, char **argv) {
   // Flush after every std::cout / std::cerr
   std::cout << std::unitbuf;
@@ -65,8 +83,12 @@ int main(int argc, char **argv) {
   recv(client_socket, buffer, sizeof(buffer), 0);
   // std::cout << "Client says: " << buffer << "\n";
 
-  const char* reply = "+PONG\r\n";
-  send(client_socket, reply, strlen(reply), 0);
+  //Split the reply command into a string vector by a delimeter
+  for (const auto& item: split(buffer,"\n")){
+    const char* reply = "+PONG\r\n";
+    send(client_socket, reply, strlen(reply), 0);
+  }
+
 
   
   // Close Sockets
