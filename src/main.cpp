@@ -80,7 +80,7 @@ int main(int argc, char **argv) {
 
   // 6. Receive data from the client and send a reply
   char buffer[1024] = {0};
-  int received = 0;
+  int received = 1;
 
   while (received > 0){
     received = recv(client_socket, buffer, sizeof(buffer), 0);
