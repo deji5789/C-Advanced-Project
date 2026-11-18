@@ -7,7 +7,7 @@
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <netdb.h>
-
+#include <vector>
 
 // Splits a string by a delimter 
 std::vector<std::string> split(const std::string& str, const std::string& delimiter) {
@@ -84,13 +84,12 @@ int main(int argc, char **argv) {
   // std::cout << "Client says: " << buffer << "\n";
 
   //Split the reply command into a string vector by a delimeter
-  for (const auto& item: split(buffer,"\n")){
+  for (const auto& command: split(buffer,"\n")){
     const char* reply = "+PONG\r\n";
     send(client_socket, reply, strlen(reply), 0);
   }
 
 
-  
   // Close Sockets
   close(server_fd);
 
