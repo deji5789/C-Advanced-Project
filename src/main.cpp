@@ -9,8 +9,62 @@
 #include <netdb.h>
 #include <vector>
 #include <thread>
+#include <sstream>
 
-int handleClient(int client_socket){
+
+// Determine the number of elements
+int parseArray(std::string message){
+  int pos = message.find("\r\n");
+  std::string result = message.substr(0, pos);
+  int arrLength = std::stoi(result);
+  return arrLength;
+}
+
+
+// Creates the array 
+std::string parse(std::string message){
+
+  int position = 0;
+  if (message[position] = '*'){
+    int count = parseArray(message.substr(position + 1));
+    std::vector<std::string> resp_array(count);
+
+    int pos = message.find("\r\n");
+    std::string subMessage = message.substr(pos+5);
+
+    
+    for (int i = 0; i < count; ++i)
+    {
+
+      pos = subMessage.find("\r\n");
+      resp_array[i] = subMessage.substr(0, pos);
+      subMessage = subMessage.substr(pos+5);
+      std::cout << "element" << i << resp_array[i] << std::endl;
+    }
+
+    return resp_array[2];
+
+  }
+
+  std::string defaultMessage = "+PONG\r\n";
+  return defaultMessage;
+
+  
+}
+
+
+
+
+// int redis_command(const char* buffer, std::size_t length){
+
+//   int position = 0;
+//   std::string replyMessage(buffer, length);
+//   parse(replyMessage, position);
+//   return 0;
+// }
+
+
+void handleClient(int client_socket){
     // 6. Receive data from the client and send a reply
     char buffer[1024] = {0};
     int received = 1;
@@ -18,8 +72,12 @@ int handleClient(int client_socket){
     // Loop to constantly receive multiple commands
     while (received > 0){
       received = recv(client_socket, buffer, sizeof(buffer), 0);
-      const char* reply = "+PONG\r\n";
-      send(client_socket, reply, strlen(reply), 0);
+      // const char* reply = "+PONG\r\n";
+      // std::string message = std::string str(buffer);
+      // const char* reply = parse(buffer);
+      std::string reply = parse(buffer);
+      const char* reply_cstr = reply.c_str();
+      send(client_socket, reply_cstr, strlen(reply_cstr), 0);
     }
 }
 
@@ -84,8 +142,10 @@ int main(int argc, char **argv) {
         continue; // Keep the server running even if one connection fails
     }
 
+    // A thread is created for each connection
     std::thread clientThread(handleClient, client_socket);
 
+    // separates the execution thread from its std::thread object, allowing it to run independently in the background
     clientThread.detach();
 
 
