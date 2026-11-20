@@ -10,10 +10,17 @@
 #include <vector>
 #include <thread>
 
-int handleClient(int server_fd){
+int handleClient(int client_socket){
+    // 6. Receive data from the client and send a reply
+    char buffer[1024] = {0};
+    int received = 1;
 
-
-
+    // Loop to constantly receive multiple commands
+    while (received > 0){
+      received = recv(client_socket, buffer, sizeof(buffer), 0);
+      const char* reply = "+PONG\r\n";
+      send(client_socket, reply, strlen(reply), 0);
+    }
 }
 
 
@@ -68,17 +75,9 @@ int main(int argc, char **argv) {
     int client_socket = accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
     std::cout << "Client connected\n";
 
-    // 6. Receive data from the client and send a reply
-    char buffer[1024] = {0};
-    int received = 1;
+    std::thread clientThread(handleClient, client_socket);
 
-    // Loop to constantly receive multiple commands
-    while (received > 0){
-      received = recv(client_socket, buffer, sizeof(buffer), 0);
-      const char* reply = "+PONG\r\n";
-      send(client_socket, reply, strlen(reply), 0);
-    }
-      
+    clientThread.join();
 
   // Close Sockets
   close(server_fd);
