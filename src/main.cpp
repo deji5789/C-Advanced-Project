@@ -70,20 +70,19 @@ int main(int argc, char **argv) {
     return 1;
   }
   
-
-
-
-
-  while(true){
-    // 4. Start Listing for connections (backlog of 5)
     int connection_backlog = 5;
+
     if (listen(server_fd, connection_backlog) != 0) {
       std::cerr << "listen failed\n";
       return 1;
     }
-     std::thread client_thread(handleClient, server_fd);
-     // client_thread.detach();
-  }
+
+    for (int i = 0; i < connection_backlog; ++i)
+    {
+      std::thread client_thread(handleClient, server_fd);
+      client_thread.join()
+    }
+
 
   // Close Sockets
   close(server_fd);
