@@ -79,7 +79,7 @@ int main(int argc, char **argv) {
   }
 
   while(listen(server_fd, connection_backlog) != 0){
-     std::thread client_thread(handle_client, server_fd);
+     std::thread client_thread(handleClient, server_fd);
      client_thread.detach();
   }
 
