@@ -73,12 +73,14 @@ int main(int argc, char **argv) {
 
   // 4. Start Listing for connections (backlog of 5)
   int connection_backlog = 5;
-  if (listen(server_fd, connection_backlog) != 0) {
-    std::cerr << "listen failed\n";
-    return 1;
-  }
 
-  while(listen(server_fd, connection_backlog) != 0){
+
+  while(listen(true)){
+
+    if (listen(server_fd, connection_backlog) != 0) {
+      std::cerr << "listen failed\n";
+      return 1;
+    }
      std::thread client_thread(handleClient, server_fd);
      client_thread.detach();
   }
