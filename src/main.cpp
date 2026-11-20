@@ -80,9 +80,10 @@ int main(int argc, char **argv) {
     for (int i = 0; i < connection_backlog; ++i)
     {
       std::thread client_thread(handleClient, server_fd);
-      client_thread.join();
+      client_thread.detach();
     }
 
+    
 
   // Close Sockets
   close(server_fd);
