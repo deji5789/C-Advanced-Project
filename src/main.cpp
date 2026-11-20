@@ -75,9 +75,11 @@ int main(int argc, char **argv) {
   int client_socket = accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
   std::cout << "Client connected\n";
 
-  std::thread clientThread(handleClient, client_socket);
+  std::thread clientThread1(handleClient, client_socket);
+  std::thread clientThread2(handleClient, client_socket);
 
-  clientThread.join();
+  clientThread1.join();
+  clientThread2.join();
 
 
   // Close Sockets
