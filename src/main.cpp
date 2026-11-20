@@ -10,8 +10,21 @@
 #include <vector>
 #include <thread>
 
-void handleClient(int client_socket){
-    // 6. Receive data from the client and send a reply
+int handleClient(){
+
+  struct sockaddr_in client_addr;
+  int client_addr_len = sizeof(client_addr);
+  std::cout << "Waiting for a client to connect...\n";
+
+  // You can use print statements as follows for debugging, they'll be visible when running tests.
+  std::cout << "Logs from your program will appear here!\n";
+
+
+  // 5. Accept an incoming client connection 
+  int client_socket = accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
+  std::cout << "Client connected\n";
+
+  // 6. Receive data from the client and send a reply
   char buffer[1024] = {0};
   int received = 1;
 
@@ -21,7 +34,9 @@ void handleClient(int client_socket){
     const char* reply = "+PONG\r\n";
     send(client_socket, reply, strlen(reply), 0);
   }
+
 }
+
 
 int main(int argc, char **argv) {
   // Flush after every std::cout / std::cerr
@@ -61,25 +76,14 @@ int main(int argc, char **argv) {
     std::cerr << "listen failed\n";
     return 1;
   }
+
+  std::thread clientThread1(handleClient);
+  std::thread clientThread2(handleClient);
   
-
-  struct sockaddr_in client_addr;
-  int client_addr_len = sizeof(client_addr);
-  std::cout << "Waiting for a client to connect...\n";
-
-  // You can use print statements as follows for debugging, they'll be visible when running tests.
-  std::cout << "Logs from your program will appear here!\n";
+  clientThread1.join()
+  clientThread2.join()
 
 
-  // 5. Accept an incoming client connection 
-  int client_socket = accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
-  std::cout << "Client connected\n";
-
-  std::thread clientThread1(handleClient, client_socket);
-  std::thread clientThread2(handleClient, client_socket);
-
-  clientThread1.join();
-  clientThread2.join();
 
 
   // Close Sockets
