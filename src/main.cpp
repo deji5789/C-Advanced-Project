@@ -78,15 +78,20 @@ int main(int argc, char **argv) {
     return 1;
   }
 
+  for (int i = 0; i < connection_backlog; ++i)
+  {
+    std::thread clientThread1(handleClient, server_fd);
+    clientThread1.join();
+  }
 
 
-  std::thread clientThread1(handleClient, server_fd);
-  std::thread clientThread2(handleClient, server_fd);
-  std::thread clientThread3(handleClient, server_fd);
+  // std::thread clientThread1(handleClient, server_fd);
+  // std::thread clientThread2(handleClient, server_fd);
+  // std::thread clientThread3(handleClient, server_fd);
   
-  clientThread1.join();
-  clientThread2.join();
-  clientThread3.join();
+  
+  // clientThread2.join();
+  // clientThread3.join();
 
 
 
