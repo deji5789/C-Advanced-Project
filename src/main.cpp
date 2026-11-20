@@ -10,7 +10,7 @@
 #include <vector>
 #include <thread>
 
-int handleClient(){
+int handleClient(int server_fd){
 
   struct sockaddr_in client_addr;
   int client_addr_len = sizeof(client_addr);
@@ -77,8 +77,8 @@ int main(int argc, char **argv) {
     return 1;
   }
 
-  std::thread clientThread1(handleClient);
-  std::thread clientThread2(handleClient);
+  std::thread clientThread1(handleClient, server_fd);
+  std::thread clientThread2(handleClient, server_fd);
   
   clientThread1.join()
   clientThread2.join()
