@@ -8,23 +8,20 @@
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <vector>
+#include <thread>
 
-// Splits a string by a delimter 
-std::vector<std::string> split(const std::string& str, const std::string& delimiter) {
-    std::vector<std::string> tokens;
-    size_t start = 0;
-    size_t end = str.find(delimiter);
+void handleClient(int client_socket){
+    // 6. Receive data from the client and send a reply
+  char buffer[1024] = {0};
+  int received = 1;
 
-    while (end != std::string::npos) {
-        tokens.push_back(str.substr(start, end - start));
-        start = end + delimiter.length();
-        end = str.find(delimiter, start);
-    }
-    // Add the final token after the last delimiter
-    tokens.push_back(str.substr(start));
-    return tokens;
+  // Loop to constantly receive multiple commands
+  while (received > 0){
+    received = recv(client_socket, buffer, sizeof(buffer), 0);
+    const char* reply = "+PONG\r\n";
+    send(client_socket, reply, strlen(reply), 0);
+  }
 }
-
 
 int main(int argc, char **argv) {
   // Flush after every std::cout / std::cerr
@@ -78,18 +75,9 @@ int main(int argc, char **argv) {
   int client_socket = accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
   std::cout << "Client connected\n";
 
-  // 6. Receive data from the client and send a reply
-  char buffer[1024] = {0};
-  int received = 1;
+  std::thread clientThread(handleClient, client_socket);
 
-  while (received > 0){
-    received = recv(client_socket, buffer, sizeof(buffer), 0);
-    const char* reply = "+PONG\r\n";
-    send(client_socket, reply, strlen(reply), 0);
-  }
-
-
-
+  clientThread.join();
 
 
   // Close Sockets
