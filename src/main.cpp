@@ -80,8 +80,8 @@ int main(int argc, char **argv) {
   std::thread clientThread1(handleClient, server_fd);
   std::thread clientThread2(handleClient, server_fd);
   
-  clientThread1.join()
-  clientThread2.join()
+  clientThread1.join();
+  clientThread2.join();
 
 
 
