@@ -42,7 +42,7 @@ std::string parse(std::string message){
       std::cout << "element" << i << resp_array[i] << std::endl;
     }
 
-    return resp_array[2];
+    return resp_array[1];
 
   }
 
