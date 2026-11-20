@@ -81,7 +81,7 @@ int main(int argc, char **argv) {
   for (int i = 0; i < connection_backlog; ++i)
   {
     std::thread clientThread1(handleClient, server_fd);
-    clientThread1.join();
+    clientThread1.detach();
   }
 
 
