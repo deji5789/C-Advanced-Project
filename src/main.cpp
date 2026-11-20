@@ -75,7 +75,7 @@ int main(int argc, char **argv) {
   int connection_backlog = 5;
 
 
-  while(listen(true)){
+  while(true){
 
     if (listen(server_fd, connection_backlog) != 0) {
       std::cerr << "listen failed\n";
