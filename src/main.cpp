@@ -78,23 +78,10 @@ int main(int argc, char **argv) {
     return 1;
   }
 
-  for (int i = 0; i < connection_backlog; ++i)
-  {
-    std::thread clientThread1(handleClient, server_fd);
-    clientThread1.detach();
+  while(listen(server_fd, connection_backlog) != 0){
+     std::thread client_thread(handle_client, client_socket);
+     client_thread.detach();
   }
-
-
-  // std::thread clientThread1(handleClient, server_fd);
-  // std::thread clientThread2(handleClient, server_fd);
-  // std::thread clientThread3(handleClient, server_fd);
-  
-  
-  // clientThread2.join();
-  // clientThread3.join();
-
-
-
 
   // Close Sockets
   close(server_fd);
