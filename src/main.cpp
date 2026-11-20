@@ -12,28 +12,7 @@
 
 int handleClient(int server_fd){
 
-  struct sockaddr_in client_addr;
-  int client_addr_len = sizeof(client_addr);
-  std::cout << "Waiting for a client to connect...\n";
 
-  // You can use print statements as follows for debugging, they'll be visible when running tests.
-  std::cout << "Logs from your program will appear here!\n";
-
-
-  // 5. Accept an incoming client connection 
-  int client_socket = accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
-  std::cout << "Client connected\n";
-
-  // 6. Receive data from the client and send a reply
-  char buffer[1024] = {0};
-  int received = 1;
-
-  // Loop to constantly receive multiple commands
-  while (received > 0){
-    received = recv(client_socket, buffer, sizeof(buffer), 0);
-    const char* reply = "+PONG\r\n";
-    send(client_socket, reply, strlen(reply), 0);
-  }
 
 }
 
@@ -77,13 +56,29 @@ int main(int argc, char **argv) {
       return 1;
     }
 
-    for (int i = 0; i < connection_backlog; ++i)
-    {
-      std::thread client_thread(handleClient, server_fd);
-      client_thread.detach();
-    }
+    struct sockaddr_in client_addr;
+    int client_addr_len = sizeof(client_addr);
+    std::cout << "Waiting for a client to connect...\n";
 
-    
+    // You can use print statements as follows for debugging, they'll be visible when running tests.
+    std::cout << "Logs from your program will appear here!\n";
+
+
+    // 5. Accept an incoming client connection 
+    int client_socket = accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
+    std::cout << "Client connected\n";
+
+    // 6. Receive data from the client and send a reply
+    char buffer[1024] = {0};
+    int received = 1;
+
+    // Loop to constantly receive multiple commands
+    while (received > 0){
+      received = recv(client_socket, buffer, sizeof(buffer), 0);
+      const char* reply = "+PONG\r\n";
+      send(client_socket, reply, strlen(reply), 0);
+    }
+      
 
   // Close Sockets
   close(server_fd);
