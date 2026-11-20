@@ -77,7 +77,7 @@ int main(int argc, char **argv) {
     int client_socket = accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
     std::cout << "Client connected\n";
 
-    std::cout << client_socket <<\n";
+    std::cout << client_socket <<"\n";
 
     if (client_socket < 0) {
         std::cerr << "Accept failed\n";
