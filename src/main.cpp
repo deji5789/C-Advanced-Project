@@ -86,7 +86,7 @@ int main(int argc, char **argv) {
   
   clientThread1.join();
   clientThread2.join();
-  clientThread3.join()
+  clientThread3.join();
 
 
 
