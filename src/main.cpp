@@ -56,13 +56,15 @@ int main(int argc, char **argv) {
     return 1;
   }
   
-    int connection_backlog = 5;
+  int connection_backlog = 5;
 
-    if (listen(server_fd, connection_backlog) != 0) {
-      std::cerr << "listen failed\n";
-      return 1;
-    }
+  if (listen(server_fd, connection_backlog) != 0) {
+    std::cerr << "listen failed\n";
+    return 1;
+  }
 
+
+  while (true){
     struct sockaddr_in client_addr;
     int client_addr_len = sizeof(client_addr);
     std::cout << "Waiting for a client to connect...\n";
@@ -75,9 +77,20 @@ int main(int argc, char **argv) {
     int client_socket = accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
     std::cout << "Client connected\n";
 
+    if (client_socket < 0) {
+        std::cerr << "Accept failed\n";
+        continue; // Keep the server running even if one connection fails
+    }
+
     std::thread clientThread(handleClient, client_socket);
 
-    clientThread.join();
+    clientThread.detach();
+
+
+  }
+
+
+
 
   // Close Sockets
   close(server_fd);
