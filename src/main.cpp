@@ -12,11 +12,21 @@
 #include <sstream>
 
 
+// int redis_command(const char* buffer, std::size_t length){
+
+//   int position = 0;
+//   std::string replyMessage(buffer, length);
+//   parse(replyMessage, position);
+//   return 0;
+// }
+
+
 // Determine the number of elements
 int parseArray(std::string message){
   int pos = message.find("\r\n");
   std::string result = message.substr(0, pos);
   int arrLength = std::stoi(result);
+  std::cout << "Array Length" << arrLength << std::endl;
   return arrLength;
 }
 
@@ -27,6 +37,8 @@ std::string parse(std::string message){
   int position = 0;
   if (message[position] = '*'){
     int count = parseArray(message.substr(position + 1));
+
+    //Initialize vector of commands. For Example ["ECHO", "hey"]
     std::vector<std::string> resp_array(count);
 
     int pos = message.find("\r\n");
@@ -56,13 +68,6 @@ std::string parse(std::string message){
 
 
 
-// int redis_command(const char* buffer, std::size_t length){
-
-//   int position = 0;
-//   std::string replyMessage(buffer, length);
-//   parse(replyMessage, position);
-//   return 0;
-// }
 
 
 void handleClient(int client_socket){
