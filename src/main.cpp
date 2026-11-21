@@ -24,6 +24,7 @@
 // Determine the number of elements from the RESP String
 int parseArray(std::string message){
   int pos = message.find("\r\n");
+  std::cout << "Message" << message << std::endl;
   std::string result = message.substr(0, pos);
   int arrLength = std::stoi(result);
   std::cout << "Array Length = " << arrLength << std::endl;
