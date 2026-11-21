@@ -42,8 +42,9 @@ std::string parse(std::string message){
     std::vector<std::string> resp_array(count);
 
     int pos = message.find("\r\n");
-    std::cout << "subMessage" << subMessage << std::endl;
+
     std::string subMessage = message.substr(pos+5);
+    std::cout << "subMessage" << subMessage << std::endl;
 
     
     for (int i = 0; i < count; ++i)
