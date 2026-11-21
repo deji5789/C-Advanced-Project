@@ -24,7 +24,7 @@
 // Determine the number of elements from the RESP String
 int parseArray(std::string message){
   int pos = message.find("\r\n");
-  
+
   std::string result = message.substr(0, pos);
   int arrLength = std::stoi(result);
   std::cout << "Array Length = " << arrLength << std::endl;
@@ -34,7 +34,7 @@ int parseArray(std::string message){
 
 // Creates the array 
 std::string parse(std::string message){
-std::cout << "Message" << message << std::endl;
+std::cout << "Message " << message << std::endl;
   int position = 0;
   if (message[position] = '*'){
     int count = parseArray(message.substr(position + 1));
@@ -81,10 +81,11 @@ void handleClient(int client_socket){
     // Loop to constantly receive multiple commands
     while (received > 0){
       received = recv(client_socket, buffer, sizeof(buffer), 0);
-      // const char* reply = "+PONG\r\n";
-      // std::string message = std::string str(buffer);
-      // const char* reply = parse(buffer);
-      std::string reply = parse(buffer);
+      // const char* reply = "+PONG\r\n"; // std::string message = std::string str(buffer); // const char* reply = parse(buffer);
+
+      //Convert the Char buffer array to a string so it is easier to manipulate for parsing
+      std::string str1 = buffer;
+      std::string reply = parse(str1);
       const char* reply_cstr = reply.c_str();
       send(client_socket, reply_cstr, strlen(reply_cstr), 0);
     }
