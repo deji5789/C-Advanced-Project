@@ -21,12 +21,12 @@
 // }
 
 
-// Determine the number of elements
+// Determine the number of elements from the RESP String
 int parseArray(std::string message){
   int pos = message.find("\r\n");
   std::string result = message.substr(0, pos);
   int arrLength = std::stoi(result);
-  std::cout << "Array Length" << arrLength << std::endl;
+  std::cout << "Array Length = " << arrLength << std::endl;
   return arrLength;
 }
 
@@ -42,6 +42,7 @@ std::string parse(std::string message){
     std::vector<std::string> resp_array(count);
 
     int pos = message.find("\r\n");
+    std::cout << "subMessage" << subMessage << std::endl;
     std::string subMessage = message.substr(pos+5);
 
     
