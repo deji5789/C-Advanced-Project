@@ -34,6 +34,7 @@ std::string parse(std::string message, int startPostion){
 
     //Retrieves the Bulk String
     std::string bulkMessage = message.substr(endPosition + 2,bulkStringLength);
+    std::cout << "bulkMessage = " << bulkMessage << endl;
     return bulkMessage;
 
 
