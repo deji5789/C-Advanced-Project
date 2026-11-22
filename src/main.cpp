@@ -91,7 +91,7 @@ void handleClient(int client_socket){
       //Convert the Char buffer array to a string so it is easier to manipulate for parsing
 
       std::string str1 = buffer;
-      std::cout.write(buffer, 26);
+      std::cout.write(buffer, 1024);
       std::cout << '\n';
       std::string reply = parse(str1,0);
       const char* reply_cstr = reply.c_str();
