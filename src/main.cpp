@@ -45,7 +45,7 @@ std::string parse(std::string message, int startPostion){
 
     //Determine the array Length
     int count = parseArray(message.substr(startPostion + 1));
-    std::cout << "Array Length = " << arrLength << std::endl;
+    std::cout << "Array Length = " << count << std::endl;
 
 
     //Initialize vector of commands. For Example ["ECHO", "hey"]
