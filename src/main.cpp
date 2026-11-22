@@ -38,6 +38,7 @@ std::vector<std::string> parseArray(std::string message, int& postion){
   {
     std::vector<std::string> parseResult = parse(message, postion);
     resp_array[i] = parseResult[0];
+    std::count << "Position =" << postion << std::endl; 
     
     std::cout << "element" << i << "=" << resp_array[i] << std::endl;
   }
