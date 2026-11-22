@@ -44,7 +44,7 @@ std::vector<RespValue> parseArray(std::string message, int& postion){
     resp_array[i] = parseResult[0];
 
     
-    std::cout << "element" << i << "=" << resp_array[i] << std::endl;
+    std::cout << "element" << i << "=" << resp_array[i].text << std::endl;
   }
   return resp_array;
 }
@@ -62,7 +62,7 @@ std::vector<RespValue>  parseBulkString(std::string message, int& postion){
   //Retrieves the Bulk String
   std::string bulkMessage = message.substr(postion,bulkStringLength);
   postion = postion + bulkStringLength + 2;
-  RespValue RespBulkMessage = {bulkMessage, bulkStringLength}
+  RespValue RespBulkMessage = {bulkMessage, bulkStringLength};
   std::vector<RespValue> parseResult = {RespBulkMessage};
   return parseResult;
 }
@@ -87,8 +87,9 @@ std::vector<RespValue> parse(std::string message, int& postion){
 
   
   // Return a default message
-  std::vector<std::string> defaultMessage = {"+PONG\r\n"};
-  return defaultMessage;
+  RespValue defaultMessage = {"+PONG\r\n", 5};
+  std::vector<RespValue> defaultRespValue = {defaultMessage};
+  return defaultRespValue;
 
   
 }
@@ -110,9 +111,9 @@ void handleClient(int client_socket){
       // std::cout << "Message " << msg << std::endl;
       int startPostion = 0;
       RespValue parsedReply = parse(msg,startPostion)[1];
-      std::string parsedReplyText = reply.text;
-      int parsedReplyTextLength = reply.length;
-      std::string reply = "$" + parsedReplyTextLength + "\r\n" + parsedReplyText + "\r\n";
+      std::string parsedReplyText = parsedReply.text;
+      int parsedReplyTextLength = parsedReply.length;
+      std::string reply = "$" + std::to_string(parsedReplyTextLength) + "\r\n" + parsedReplyText + "\r\n";
       const char* reply_cstr = reply.c_str();
       send(client_socket, reply_cstr, strlen(reply_cstr), 0);
     }
