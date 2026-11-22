@@ -62,10 +62,11 @@ std::vector<std::string>  parseBulkString(std::string message, int& postion){
   std::cout << "bulkStringLength = " << bulkStringLength << std::endl;
 
   //Retrieves the Bulk String
+  std::cout << "position = " << postion << " /Message Position " << message[postion] << std::endl;
+
   std::string bulkMessage = message.substr(postion,bulkStringLength);
-  std::cout << "position + bulkStringLength = " << message[postion+ bulkStringLength] << std::endl;
+ 
   postion = postion + bulkStringLength + 2;
-  std::cout << "position char = " << message[postion] << std::endl;
   std::vector<std::string> parseResult = {bulkMessage};
   std::cout << "bulkMessage = " << bulkMessage << std::endl;
   return parseResult;
