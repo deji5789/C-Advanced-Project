@@ -102,9 +102,9 @@ void handleClient(int client_socket){
 
       // std::cout << "Message " << msg << std::endl;
       int startPostion = 0;
-      std::string reply = parse(msg,startPostion)[0];
-      // const char* reply_cstr = reply.c_str();
-      // send(client_socket, reply_cstr, strlen(reply_cstr), 0);
+      std::string reply = parse(msg,startPostion)[1] + "\r\n";
+      const char* reply_cstr = reply.c_str();
+      send(client_socket, reply_cstr, strlen(reply_cstr), 0);
     }
 }
 
