@@ -28,25 +28,19 @@ std::vector<std::string> parseArray(std::string message, int& postion){
 
   //Determine the array Length
   int count = std::stoi(readLine(message, postion));
-  std::cout << "Message =" << message << std::endl;
-  std::cout << "Array Length = " << count << std::endl;
 
   //Initialize vector of commands. For Example ["ECHO", "hey"]
   std::vector<std::string> resp_array(count);
   
   for (int i = 0; i < count; ++i)
   {
-    std::cout << "Position =" << postion << std::endl; 
     std::vector<std::string> parseResult = parse(message, postion);
     resp_array[i] = parseResult[0];
 
     
     std::cout << "element" << i << "=" << resp_array[i] << std::endl;
   }
-
-  // std::cout << "resp_array[1]" << resp_array[1] << std::endl;
   return resp_array;
-  // return arrLength;
 }
 
 
@@ -63,7 +57,6 @@ std::vector<std::string>  parseBulkString(std::string message, int& postion){
   std::string bulkMessage = message.substr(postion,bulkStringLength);
   postion = postion + bulkStringLength + 2;
   std::vector<std::string> parseResult = {bulkMessage};
-  std::cout << "bulkMessage = " << bulkMessage << std::endl;
   return parseResult;
 }
 
@@ -92,10 +85,6 @@ std::vector<std::string> parse(std::string message, int& postion){
 
   
 }
-
-
-
-
 
 
 void handleClient(int client_socket){
