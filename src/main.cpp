@@ -12,19 +12,9 @@
 #include <sstream>
 
 
-// int redis_command(const char* buffer, std::size_t length){
-
-//   int position = 0;
-//   std::string replyMessage(buffer, length);
-//   parse(replyMessage, position);
-//   return 0;
-// }
-
-
 // Determine the number of elements from the RESP String
 int parseArray(std::string message){
   int pos = message.find("\r\n");
-
   std::string result = message.substr(0, pos);
   int arrLength = std::stoi(result);
   std::cout << "Array Length = " << arrLength << std::endl;
@@ -33,27 +23,38 @@ int parseArray(std::string message){
 
 
 // Creates the array 
-std::string parse(std::string message){
-std::cout << "Message " << message << std::endl;
-  int position = 0;
-  if (message[position] = '*'){
-    int count = parseArray(message.substr(position + 1));
+std::string parse(std::string message, int startPostion){
+
+  if (message[startPostion] == '$')
+  {
+    //Determines the length of the bulk string
+    int endPosition = message.find("\r\n");
+    std::string result = message.substr(startPostion+1, endPosition - startPostion+1);
+    int bulkStringLength = std::stoi(result);
+
+    //Retrieves the Bulk String
+    std::string bulkMessage = message.substr(endPosition + 2,bulkStringLength);
+    return bulkMessage;
+
+
+  }else if (message[startPostion] == '*'){
+    int count = parseArray(message.substr(startPostion + 1));
 
     //Initialize vector of commands. For Example ["ECHO", "hey"]
     std::vector<std::string> resp_array(count);
 
     int pos = message.find("\r\n");
 
-    std::string subMessage = message.substr(pos+5);
-    std::cout << "subMessage" << subMessage << std::endl;
+    // std::string subMessage = message.substr(pos+2);
+    // std::cout << "subMessage" << subMessage << std::endl;
 
     
     for (int i = 0; i < count; ++i)
     {
-
-      pos = subMessage.find("\r\n");
-      resp_array[i] = subMessage.substr(0, pos);
-      subMessage = subMessage.substr(pos+5);
+      pos = pos + 2;
+      resp_array[i] = parse(message, pos);
+      pos = message.find("\r\n", pos);
+      
       std::cout << "element" << i << resp_array[i] << std::endl;
     }
 
@@ -85,7 +86,7 @@ void handleClient(int client_socket){
 
       //Convert the Char buffer array to a string so it is easier to manipulate for parsing
       std::string str1 = buffer;
-      std::string reply = parse(str1);
+      std::string reply = parse(str1,0);
       const char* reply_cstr = reply.c_str();
       send(client_socket, reply_cstr, strlen(reply_cstr), 0);
     }
