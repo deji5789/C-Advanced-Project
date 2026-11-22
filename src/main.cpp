@@ -77,6 +77,7 @@ std::vector<std::string> parse(std::string message, int& postion){
   postion = postion + 1;
   switch (prefix) {
         case '$':
+          std::cout << "position = " << postion << std::endl;
           return parseBulkString(message, postion);
           break;
         case '*':
