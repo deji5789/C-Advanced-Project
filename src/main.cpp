@@ -12,7 +12,13 @@
 #include <sstream>
 #include <string_view>
 
-std::vector<std::string> parse(std::string message, int& startPostion);
+
+struct RespValue {
+    std::string text;
+    int length;
+};
+
+std::vector<RespValue> parse(std::string message, int& startPostion);
 
 std::string readLine(std::string message, int& startPostion){
   int endPosition = message.find("\r\n", startPostion);
@@ -24,17 +30,17 @@ std::string readLine(std::string message, int& startPostion){
 
 
 // Determine the number of elements from the RESP String
-std::vector<std::string> parseArray(std::string message, int& postion){
+std::vector<RespValue> parseArray(std::string message, int& postion){
 
   //Determine the array Length
   int count = std::stoi(readLine(message, postion));
 
   //Initialize vector of commands. For Example ["ECHO", "hey"]
-  std::vector<std::string> resp_array(count);
+  std::vector<RespValue> resp_array(count);
   
   for (int i = 0; i < count; ++i)
   {
-    std::vector<std::string> parseResult = parse(message, postion);
+    std::vector<RespValue> parseResult = parse(message, postion);
     resp_array[i] = parseResult[0];
 
     
@@ -48,7 +54,7 @@ std::vector<std::string> parseArray(std::string message, int& postion){
 
 
 // Pareses the Bulk String
-std::vector<std::string>  parseBulkString(std::string message, int& postion){
+std::vector<RespValue>  parseBulkString(std::string message, int& postion){
   
   //Determines the length of the bulk string
   int bulkStringLength = std::stoi(readLine(message, postion));
@@ -56,13 +62,14 @@ std::vector<std::string>  parseBulkString(std::string message, int& postion){
   //Retrieves the Bulk String
   std::string bulkMessage = message.substr(postion,bulkStringLength);
   postion = postion + bulkStringLength + 2;
-  std::vector<std::string> parseResult = {bulkMessage};
+  RespValue RespBulkMessage = {bulkMessage, bulkStringLength}
+  std::vector<RespValue> parseResult = {RespBulkMessage};
   return parseResult;
 }
 
 
 // Parses the Incoming Message 
-std::vector<std::string> parse(std::string message, int& postion){
+std::vector<RespValue> parse(std::string message, int& postion){
 
   char prefix = message[postion];
   postion = postion + 1;
@@ -102,7 +109,10 @@ void handleClient(int client_socket){
 
       // std::cout << "Message " << msg << std::endl;
       int startPostion = 0;
-      std::string reply = parse(msg,startPostion)[1] + "\r\n";
+      RespValue parsedReply = parse(msg,startPostion)[1];
+      std::string parsedReplyText = reply.text;
+      int parsedReplyTextLength = reply.length;
+      std::string reply = "$" + parsedReplyTextLength + "\r\n" + parsedReplyText + "\r\n";
       const char* reply_cstr = reply.c_str();
       send(client_socket, reply_cstr, strlen(reply_cstr), 0);
     }
