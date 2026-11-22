@@ -26,9 +26,10 @@ std::string parse(std::string message, int startPostion){
 
   if (message[startPostion] == '$')
   {
-    std::cout<< "startPostion" << message[startPostion] << std::endl;
+    std::cout<< "startPostion " << message[startPostion] << std::endl;
     //Determines the length of the bulk string
     int endPosition = message.find("\r\n");
+    std::cout<< "endPosition " << endPosition << std::endl;
     std::string result = message.substr(startPostion+1, endPosition - startPostion+1);
     int bulkStringLength = std::stoi(result);
 
