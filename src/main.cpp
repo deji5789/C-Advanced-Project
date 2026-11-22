@@ -36,7 +36,6 @@ std::vector<std::string> parseArray(std::string message, int& postion){
   
   for (int i = 0; i < count; ++i)
   {
-    std::cout << "position = " << postion << std::endl;
     std::vector<std::string> parseResult = parse(message, postion);
     resp_array[i] = parseResult[0];
     
@@ -56,13 +55,9 @@ std::vector<std::string> parseArray(std::string message, int& postion){
 std::vector<std::string>  parseBulkString(std::string message, int& postion){
   
   //Determines the length of the bulk string
-  std::cout << "position before bulk string length = " << postion << std::endl;
   int bulkStringLength = std::stoi(readLine(message, postion));
 
-  std::cout << "position after bulk string length = " << postion << std::endl;
   std::cout << "bulkStringLength = " << bulkStringLength << std::endl;
-
-
 
   //Retrieves the Bulk String
   std::string bulkMessage = message.substr(postion,bulkStringLength);
@@ -80,7 +75,6 @@ std::vector<std::string> parse(std::string message, int& postion){
   postion = postion + 1;
   switch (prefix) {
         case '$':
-          std::cout << "position = " << postion << std::endl;
           return parseBulkString(message, postion);
           break;
         case '*':
