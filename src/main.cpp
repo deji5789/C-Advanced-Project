@@ -92,6 +92,7 @@ void handleClient(int client_socket){
 
       std::string str1 = buffer;
       std::cout << "Original Message = " << str1[6] << std::endl;
+      std::cout <<"Original Message = " << std::string_view(buffer, sizeof(buffer)) << '\n';
       std::string reply = parse(str1,0);
       const char* reply_cstr = reply.c_str();
       send(client_socket, reply_cstr, strlen(reply_cstr), 0);
