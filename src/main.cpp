@@ -32,6 +32,8 @@ std::string parse(std::string message, int startPostion){
     std::string result = message.substr(startPostion+1, endPosition - startPostion+1);
     int bulkStringLength = std::stoi(result);
 
+    std::cout << "Bulk String Length" <<bulkStringLength <<std::endl;
+
     //Retrieves the Bulk String
     std::string bulkMessage = message.substr(endPosition + 2,bulkStringLength);
     std::cout << "bulkMessage = " << bulkMessage << std::endl;
@@ -56,10 +58,10 @@ std::string parse(std::string message, int startPostion){
       resp_array[i] = parse(message, pos);
       pos = message.find("\r\n", pos);
       
-      std::cout << "element" << i << "=" << resp_array[i] << std::endl;
+      // std::cout << "element" << i << "=" << resp_array[i] << std::endl;
     }
 
-    std::cout << "resp_array[1]" << resp_array[1] << std::endl;
+    // std::cout << "resp_array[1]" << resp_array[1] << std::endl;
     return resp_array[1];
 
   }
