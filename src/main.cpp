@@ -89,7 +89,7 @@ void handleClient(int client_socket){
       // const char* reply = "+PONG\r\n"; // std::string message = std::string str(buffer); // const char* reply = parse(buffer);
 
       //Convert the Char buffer array to a string so it is easier to manipulate for parsing
-      std::cout << "Message = " << buffer << std::endl;
+      std::cout << "Original Message = " << buffer << std::endl;
       std::string str1 = buffer;
       std::string reply = parse(str1,0);
       const char* reply_cstr = reply.c_str();
