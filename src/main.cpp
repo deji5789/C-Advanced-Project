@@ -27,12 +27,13 @@ std::string parse(std::string message, int startPostion){
 
   if (message[startPostion] == '$')
   {
+    std::cout << "Message = " << message <<std::endl;
     //Determines the length of the bulk string
     int endPosition = message.find("\r\n");
     std::string result = message.substr(startPostion+1, endPosition - startPostion+1);
     int bulkStringLength = std::stoi(result);
 
-    std::cout << "Bulk String Length" <<bulkStringLength <<std::endl;
+    std::cout << "Bulk String Length = " <<bulkStringLength <<std::endl;
 
     //Retrieves the Bulk String
     std::string bulkMessage = message.substr(endPosition + 2,bulkStringLength);
