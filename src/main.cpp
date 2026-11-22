@@ -110,12 +110,25 @@ void handleClient(int client_socket){
 
       // std::cout << "Message " << msg << std::endl;
       int startPostion = 0;
-      RespValue parsedReply = parse(msg,startPostion)[1];
-      std::string parsedReplyText = parsedReply.text;
-      int parsedReplyTextLength = parsedReply.length;
-      std::string reply = "$" + std::to_string(parsedReplyTextLength) + "\r\n" + parsedReplyText + "\r\n";
-      const char* reply_cstr = reply.c_str();
-      send(client_socket, reply_cstr, strlen(reply_cstr), 0);
+      std::vector<RespValue> parsedArray = parse(msg,startPostion);
+      RespValue parsedReplyCommand = parsedArray[0];
+
+
+      if(parsedReplyCommand.text == "ECHO") {
+
+        RespValue parsedReply = parsedArray[1];
+        std::string parsedReplyText = parsedReply.text;
+        int parsedReplyTextLength = parsedReply.length;
+        std::string reply = "$" + std::to_string(parsedReplyTextLength) + "\r\n" + parsedReplyText + "\r\n";
+        const char* reply_cstr = reply.c_str();
+        send(client_socket, reply_cstr, strlen(reply_cstr), 0);
+
+      }else{
+        const char* pingReply = "+PONG\r\n";
+        send(client_socket, pingReply, strlen(pingReply), 0);
+      }
+
+      
     }
 }
 
