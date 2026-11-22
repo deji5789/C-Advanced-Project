@@ -28,6 +28,7 @@ std::vector<std::string> parseArray(std::string message, int& postion){
 
   //Determine the array Length
   int count = std::stoi(readLine(message, postion));
+  std::cout << "Message =" << message << std::endl;
   std::cout << "Array Length = " << count << std::endl;
 
   //Initialize vector of commands. For Example ["ECHO", "hey"]
