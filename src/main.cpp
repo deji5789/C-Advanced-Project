@@ -17,7 +17,6 @@ int parseArray(std::string message){
   int pos = message.find("\r\n");
   std::string result = message.substr(0, pos);
   int arrLength = std::stoi(result);
-  std::cout << "Array Length = " << arrLength << std::endl;
   return arrLength;
 }
 
@@ -43,22 +42,24 @@ std::string parse(std::string message, int startPostion){
 
 
   }else if (message[startPostion] == '*'){
+
+    //Determine the array Length
     int count = parseArray(message.substr(startPostion + 1));
+    std::cout << "Array Length = " << arrLength << std::endl;
+
 
     //Initialize vector of commands. For Example ["ECHO", "hey"]
     std::vector<std::string> resp_array(count);
 
     int pos = message.find("\r\n");
+    pos = pos + 2
 
-    // std::string subMessage = message.substr(pos+2);
-    // std::cout << "subMessage" << subMessage << std::endl;
 
     
     for (int i = 0; i < count; ++i)
     {
-      pos = pos + 2;
       resp_array[i] = parse(message, pos);
-      pos = message.find("\r\n", pos);
+      pos = message.find("\r\n", pos+1);
       
       // std::cout << "element" << i << "=" << resp_array[i] << std::endl;
     }
