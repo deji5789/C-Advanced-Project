@@ -15,7 +15,7 @@
 std::vector<std::string> parse(std::string message, int& startPostion);
 
 std::string readLine(std::string message, int& startPostion){
-  int endPosition = message.find("\r\n");
+  int endPosition = message.find("\r\n", startPostion);
   std::string result = message.substr(startPostion, endPosition - startPostion);
   startPostion = endPosition + 2;
   return result; 
