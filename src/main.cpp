@@ -55,7 +55,7 @@ std::string parse(std::string message, int startPostion){
       resp_array[i] = parse(message, pos);
       pos = message.find("\r\n", pos);
       
-      std::cout << "element" << i << resp_array[i] << std::endl;
+      std::cout << "element" << i << "=" << resp_array[i] << std::endl;
     }
 
     std::cout << "resp_array[1]" << resp_array[1] << std::endl;
