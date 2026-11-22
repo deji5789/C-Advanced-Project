@@ -52,7 +52,7 @@ std::string parse(std::string message, int startPostion){
     std::vector<std::string> resp_array(count);
 
     int pos = message.find("\r\n");
-    pos = pos + 2
+    pos = pos + 2;
 
 
     
