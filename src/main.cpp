@@ -56,6 +56,7 @@ std::vector<std::string>  parseBulkString(std::string message, int& postion){
   
   //Determines the length of the bulk string
   int bulkStringLength = std::stoi(readLine(message, postion));
+  std::cout << "bulkStringLength = " << bulkStringLength << std::endl;
 
   //Retrieves the Bulk String
   std::string bulkMessage = message.substr(postion,bulkStringLength);
