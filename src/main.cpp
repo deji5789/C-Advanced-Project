@@ -10,68 +10,81 @@
 #include <vector>
 #include <thread>
 #include <sstream>
+#include <string_view>
 
+std::vector<std::string> parse(std::string message, int& startPostion);
 
-// Determine the number of elements from the RESP String
-int parseArray(std::string message){
-  int pos = message.find("\r\n");
-  std::string result = message.substr(0, pos);
-  int arrLength = std::stoi(result);
-  return arrLength;
+std::string readLine(std::string message, int& startPostion){
+  int endPosition = message.find("\r\n");
+  std::string result = message.substr(startPostion, endPosition - startPostion);
+  startPostion = endPosition + 2;
+  return result; 
 }
 
 
-// Creates the array 
-std::string parse(std::string message, int startPostion){
 
-  if (message[startPostion] == '$')
+// Determine the number of elements from the RESP String
+std::vector<std::string> parseArray(std::string message, int& postion){
+
+  //Determine the array Length
+  int count = std::stoi(readLine(message, postion));
+  std::cout << "Array Length = " << count << std::endl
+
+  //Initialize vector of commands. For Example ["ECHO", "hey"]
+  std::vector<std::string> resp_array(count);
+  
+  for (int i = 0; i < count; ++i)
   {
-    std::cout<< "startPostion " << message[startPostion] << std::endl;
-    std::cout<< "startPostion Number =" << startPostion << std::endl;
-    //Determines the length of the bulk string
-    int endPosition = message.find("\r\n");
-    std::cout<< "endPosition Number = " << endPosition << std::endl;
-    std::string result = message.substr(startPostion+1, endPosition - startPostion+1);
-    int bulkStringLength = std::stoi(result);
-
-    std::cout << "Bulk String Length = " <<bulkStringLength <<std::endl;
-
-    //Retrieves the Bulk String
-    std::cout << "Message = " << message << std::endl;
-    std::string bulkMessage = message.substr(endPosition + 2,bulkStringLength);
-    std::cout << "bulkMessage = " << bulkMessage << std::endl;
-    return bulkMessage;
-
-
-  }else if (message[startPostion] == '*'){
-
-    //Determine the array Length
-    int count = parseArray(message.substr(startPostion + 1));
-    std::cout << "Array Length = " << count << std::endl;
-
-
-    //Initialize vector of commands. For Example ["ECHO", "hey"]
-    std::vector<std::string> resp_array(count);
-
-    int pos = message.find("\r\n");
-    pos = pos + 2;
-
-
+    std::vector<std::string> parseResult = parse(message, postion);
+    resp_array[i] = parseResult[0];
     
-    for (int i = 0; i < count; ++i)
-    {
-      resp_array[i] = parse(message, pos);
-      pos = message.find("\r\n", pos+1);
-      
-      // std::cout << "element" << i << "=" << resp_array[i] << std::endl;
-    }
-
-    // std::cout << "resp_array[1]" << resp_array[1] << std::endl;
-    return resp_array[1];
-
+    // std::cout << "element" << i << "=" << resp_array[i] << std::endl;
   }
 
-  std::string defaultMessage = "+PONG\r\n";
+  // std::cout << "resp_array[1]" << resp_array[1] << std::endl;
+  return resp_array;
+  // return arrLength;
+}
+
+
+
+
+
+// Pareses the Bulk String
+std::vector<std::string>  parseBulkString(std::string message, int& postion){
+  
+  //Determines the length of the bulk string
+  int bulkStringLength = std::stoi(readLine(message, postion));
+
+  //Retrieves the Bulk String
+  std::string bulkMessage = message.substr(postion,bulkStringLength);
+  postion = postion + bulkStringLength + 3;
+  std::vector<std::string> parseResult = {bulkMessage};
+  std::cout << "bulkMessage = " << bulkMessage << std::endl;
+  return parseResult;
+}
+
+
+// Parses the Incoming Message 
+std::vector<std::string> parse(std::string message, int& postion){
+
+  char prefix = message[postion];
+  postion = postion + 1;
+  switch (prefix) {
+        case '$':
+          return parseBulkString(message, postion);
+          break;
+        case '*':
+          return parseArray(message, postion);
+          break;
+        default:
+            break;
+
+    }
+
+  
+  // Return a default message
+  std::vector<std::string> defaultMessage = {"+PONG\r\n"};
   return defaultMessage;
 
   
@@ -94,8 +107,10 @@ void handleClient(int client_socket){
 
       //Convert the Char buffer array to a string so it is easier to manipulate for parsing
       std::string msg(buffer, received);
+
       // std::cout << "Message " << msg << std::endl;
-      std::string reply = parse(msg,0);
+      int startPostion = 0;
+      std::string reply = parse(msg,startPostion)[0];
       // const char* reply_cstr = reply.c_str();
       // send(client_socket, reply_cstr, strlen(reply_cstr), 0);
     }
