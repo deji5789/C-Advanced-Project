@@ -3,7 +3,6 @@
 #include <string>
 #include <cstring>
 #include <unistd.h>
-#include <sys/types.h>
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <netdb.h>
@@ -11,52 +10,17 @@
 #include <thread>
 #include <sstream>
 #include <string_view>
-#include <unordered_map>  
 #include <shared_mutex>
-#include <mutex>
 #include <optional>
-
-
 #include <cstddef>
 #include <optional>
 #include <shared_mutex>
-#include <unordered_map>
-#include <utility>
-
-// template <typename K, typename V>
-// class ThreadSafeMap {
-// private:
-//     std::unordered_map<K, V> map_;
-//     mutable std::shared_mutex mutex_;
-
-// public:
-//     void insert(const K& key, const V& value) {
-//         // Exclusive lock: blocks all other readers and writers
-//         std::unique_lock lock(mutex_); 
-//         map_[key] = value;
-//     }
-
-//     std::optional<V> get(const K& key) const {
-//         // Shared lock: allows multiple threads to read simultaneously
-//         std::shared_lock lock(mutex_); 
-//         auto it = map_.find(key);
-//         if (it != map_.end()) {
-//             return it->second; // Return a copy, never a raw reference/pointer!
-//         }
-//         return std::nullopt;
-//     }
-// };
-
-
 #include <cstddef>
 #include <functional>
 #include <iostream>
-#include <mutex>
 #include <optional>
 #include <shared_mutex>
 #include <thread>
-#include <unordered_map>
-#include <utility>
 #include <vector>
 
 template <typename K, typename V>
