@@ -123,6 +123,9 @@ std::vector<RespValue> parse(std::string message, int& postion){
 std::string convertStringToBulkString(std::string parsedReply){
   std::string parsedReplyText = parsedReply;
   int parsedReplyTextLength = parsedReply.length();
+  if (parsedReply == "\r\n"){
+    return "$-1\r\n";
+  }
   std::string result = "$" + std::to_string(parsedReplyTextLength) + "\r\n" + parsedReplyText + "\r\n";
   return result;
 }
@@ -155,12 +158,12 @@ void handleClient(int client_socket, ThreadSafeMap<std::string, std::string>& cl
       
       }else if (parsedReplyCommand.text == "SET"){
         client_map.insert(parsedArray[1].text,parsedArray[2].text);
-        std::cout << "I got " << client_map.get(parsedArray[1].text).value_or("$-1\r\n") << std::endl;
+        // std::cout << "I got " << client_map.get(parsedArray[1].text).value_or("$-1\r\n") << std::endl;
         reply = "+OK\r\n";
 
       }else if (parsedReplyCommand.text == "GET"){
-        std::cout << "I got " << client_map.get(parsedArray[1].text).value_or("$-1\r\n") << std::endl;
-        reply = client_map.get(parsedArray[1].text).value_or("$-1\r\n");
+        // std::cout << "I got " << client_map.get(parsedArray[1].text).value_or("$-1\r\n") << std::endl;
+        reply = convertStringToBulkString(client_map.get(parsedArray[1].text).value_or("\r\n"));
     
       }else{
         reply = "+PONG\r\n";
