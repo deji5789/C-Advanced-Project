@@ -158,7 +158,7 @@ void handleClient(int client_socket){
         reply = "+OK\r\n";
 
       }else if (parsedReplyCommand.text == "GET"){
-        reply = client_map.get(parsedArray[1].text).value_or("Default message");
+        reply = client_map.get(parsedArray[1].text).value_or("$-1\r\n");
     
       }else{
         reply = "+PONG\r\n";
