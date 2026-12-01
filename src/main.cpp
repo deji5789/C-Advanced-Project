@@ -127,7 +127,7 @@ std::string convertStringToBulkString(std::string parsedReply){
   return result;
 }
 
-void handleClient(int client_socket){
+void handleClient(int client_socket, ThreadSafeMap<std::string, std::string>& client_map){
     // 6. Receive data from the client and send a reply
     char buffer[1024] = {0};
     int received = 1;
@@ -144,7 +144,7 @@ void handleClient(int client_socket){
       int startPostion = 0;
       std::vector<RespValue> parsedArray = parse(msg,startPostion);
       RespValue parsedReplyCommand = parsedArray[0];
-      ThreadSafeMap<std::string, std::string> client_map;
+      // ThreadSafeMap<std::string, std::string> client_map;
       const char* reply_cstr;
       std::string reply;
       
@@ -236,8 +236,9 @@ int main(int argc, char **argv) {
         continue; // Keep the server running even if one connection fails
     }
 
+    ThreadSafeMap<std::string, std::string> client_map;
     // A thread is created for each connection
-    std::thread clientThread(handleClient, client_socket);
+    std::thread clientThread(handleClient, client_socket, client_map);
 
     // separates the execution thread from its std::thread object, allowing it to run independently in the background
     clientThread.detach();
