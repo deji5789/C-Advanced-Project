@@ -11,6 +11,35 @@
 #include <thread>
 #include <sstream>
 #include <string_view>
+#include <unordered_map>  
+#include <shared_mutex>
+#include <mutex>
+#include <optional>
+
+template <typename K, typename V>
+class ThreadSafeMap {
+private:
+    std::unordered_map<K, V> map_;
+    mutable std::shared_mutex mutex_;
+
+public:
+    void insert(const K& key, const V& value) {
+        // Exclusive lock: blocks all other readers and writers
+        std::unique_lock lock(mutex_); 
+        map_[key] = value;
+    }
+
+    std::optional<V> get(const K& key) const {
+        // Shared lock: allows multiple threads to read simultaneously
+        std::shared_lock lock(mutex_); 
+        auto it = map_.find(key);
+        if (it != map_.end()) {
+            return it->second; // Return a copy, never a raw reference/pointer!
+        }
+        return std::nullopt;
+    }
+};
+
 
 
 struct RespValue {
@@ -48,9 +77,6 @@ std::vector<RespValue> parseArray(std::string message, int& postion){
   }
   return resp_array;
 }
-
-
-
 
 
 // Pareses the Bulk String
@@ -94,6 +120,12 @@ std::vector<RespValue> parse(std::string message, int& postion){
   
 }
 
+std::string convertStringToBulkString(std::string parsedReply){
+  std::string parsedReplyText = parsedReply;
+  int parsedReplyTextLength = parsedReply.length();
+  std::string result = "$" + std::to_string(parsedReplyTextLength) + "\r\n" + parsedReplyText + "\r\n";
+  return result;
+}
 
 void handleClient(int client_socket){
     // 6. Receive data from the client and send a reply
@@ -112,24 +144,31 @@ void handleClient(int client_socket){
       int startPostion = 0;
       std::vector<RespValue> parsedArray = parse(msg,startPostion);
       RespValue parsedReplyCommand = parsedArray[0];
-
+      ThreadSafeMap<std::string, std::string> client_map;
+      const char* reply_cstr;
+      std::string reply;
+      
+      
 
       if(parsedReplyCommand.text == "ECHO") {
+        reply = convertStringToBulkString(parsedArray[1].text);
+      
+      }else if (parsedReplyCommand.text == "SET"){
+        client_map.insert(parsedArray[1].text,parsedArray[2].text);
+        reply = "+OK\r\n";
 
-        RespValue parsedReply = parsedArray[1];
-        std::string parsedReplyText = parsedReply.text;
-        int parsedReplyTextLength = parsedReply.length;
-        std::string reply = "$" + std::to_string(parsedReplyTextLength) + "\r\n" + parsedReplyText + "\r\n";
-        const char* reply_cstr = reply.c_str();
-        send(client_socket, reply_cstr, strlen(reply_cstr), 0);
-
+      }else if (parsedReplyCommand.text == "GET"){
+        reply = client_map.get(parsedArray[1].text).value_or("Default message");
+    
       }else{
-        const char* pingReply = "+PONG\r\n";
-        send(client_socket, pingReply, strlen(pingReply), 0);
+        reply = "+PONG\r\n";
       }
 
-      
+      reply_cstr = reply.c_str();
+      send(client_socket, reply_cstr, strlen(reply_cstr), 0);
     }
+
+    
 }
 
 
