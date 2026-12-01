@@ -155,6 +155,7 @@ void handleClient(int client_socket){
       
       }else if (parsedReplyCommand.text == "SET"){
         client_map.insert(parsedArray[1].text,parsedArray[2].text);
+        std::cout << client_map.get(parsedArray[1].text).value_or("$-1\r\n") << std::endl;
         reply = "+OK\r\n";
 
       }else if (parsedReplyCommand.text == "GET"){
@@ -204,6 +205,8 @@ int main(int argc, char **argv) {
     return 1;
   }
   
+  std::cout << "Test" << std::endl;
+
   int connection_backlog = 5;
 
   if (listen(server_fd, connection_backlog) != 0) {
