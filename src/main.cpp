@@ -159,6 +159,7 @@ void handleClient(int client_socket){
         reply = "+OK\r\n";
 
       }else if (parsedReplyCommand.text == "GET"){
+        std::cout << "I got " << client_map.get(parsedArray[1].text).value_or("$-1\r\n") << std::endl;
         reply = client_map.get(parsedArray[1].text).value_or("$-1\r\n");
     
       }else{
