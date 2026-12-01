@@ -16,6 +16,49 @@
 #include <mutex>
 #include <optional>
 
+
+#include <cstddef>
+#include <optional>
+#include <shared_mutex>
+#include <unordered_map>
+#include <utility>
+
+// template <typename K, typename V>
+// class ThreadSafeMap {
+// private:
+//     std::unordered_map<K, V> map_;
+//     mutable std::shared_mutex mutex_;
+
+// public:
+//     void insert(const K& key, const V& value) {
+//         // Exclusive lock: blocks all other readers and writers
+//         std::unique_lock lock(mutex_); 
+//         map_[key] = value;
+//     }
+
+//     std::optional<V> get(const K& key) const {
+//         // Shared lock: allows multiple threads to read simultaneously
+//         std::shared_lock lock(mutex_); 
+//         auto it = map_.find(key);
+//         if (it != map_.end()) {
+//             return it->second; // Return a copy, never a raw reference/pointer!
+//         }
+//         return std::nullopt;
+//     }
+// };
+
+
+#include <cstddef>
+#include <functional>
+#include <iostream>
+#include <mutex>
+#include <optional>
+#include <shared_mutex>
+#include <thread>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
 template <typename K, typename V>
 class ThreadSafeMap {
 private:
@@ -23,24 +66,81 @@ private:
     mutable std::shared_mutex mutex_;
 
 public:
-    void insert(const K& key, const V& value) {
-        // Exclusive lock: blocks all other readers and writers
-        std::unique_lock lock(mutex_); 
-        map_[key] = value;
+    ThreadSafeMap() = default;
+    ThreadSafeMap(const ThreadSafeMap&) = delete;
+    ThreadSafeMap& operator=(const ThreadSafeMap&) = delete;
+    ThreadSafeMap(ThreadSafeMap&&) = delete;
+    ThreadSafeMap& operator=(ThreadSafeMap&&) = delete;
+
+    // Set or overwrite a value safely under an exclusive lock
+    template <typename Key, typename Val>
+    void set(Key&& key, Val&& value) {
+        std::unique_lock lock(mutex_);
+        map_.insert_or_assign(std::forward<Key>(key), std::forward<Val>(value));
     }
 
+    // Read a value without inserting; returns a copy so references never dangle
     std::optional<V> get(const K& key) const {
-        // Shared lock: allows multiple threads to read simultaneously
-        std::shared_lock lock(mutex_); 
+        std::shared_lock lock(mutex_);
+        auto it = map_.find(key);
+        if (it == map_.end()) {
+            return std::nullopt;
+        }
+        return it->second;
+    }
+
+    // Atomically get existing value or insert default_value if missing
+    template <typename Key, typename Val>
+    V get_or_insert(Key&& key, Val&& default_value) {
+        {
+            std::shared_lock read_lock(mutex_);
+            auto it = map_.find(key);
+            if (it != map_.end()) {
+                return it->second;
+            }
+        }
+
+        std::unique_lock write_lock(mutex_);
+        auto [it, inserted] = map_.try_emplace(
+            std::forward<Key>(key),
+            std::forward<Val>(default_value)
+        );
+        return it->second;
+    }
+
+    // Same as get_or_insert, but only invokes factory() when key is missing
+    template <typename Key, typename Factory>
+    V get_or_insert_with(Key&& key, Factory&& factory) {
+        {
+            std::shared_lock read_lock(mutex_);
+            auto it = map_.find(key);
+            if (it != map_.end()) {
+                return it->second;
+            }
+        }
+
+        std::unique_lock write_lock(mutex_);
         auto it = map_.find(key);
         if (it != map_.end()) {
-            return it->second; // Return a copy, never a raw reference/pointer!
+            return it->second;
         }
-        return std::nullopt;
+        auto [inserted_it, inserted] = map_.try_emplace(
+            std::forward<Key>(key),
+            std::invoke(std::forward<Factory>(factory))
+        );
+        return inserted_it->second;
+    }
+
+    bool erase(const K& key) {
+        std::unique_lock lock(mutex_);
+        return map_.erase(key) > 0;
+    }
+
+    std::size_t size() const {
+        std::shared_lock lock(mutex_);
+        return map_.size();
     }
 };
-
-
 
 struct RespValue {
     std::string text;
@@ -157,7 +257,7 @@ void handleClient(int client_socket, ThreadSafeMap<std::string, std::string>& cl
         reply = convertStringToBulkString(parsedArray[1].text);
       
       }else if (parsedReplyCommand.text == "SET"){
-        client_map.insert(parsedArray[1].text,parsedArray[2].text);
+        client_map.set(parsedArray[1].text,parsedArray[2].text);
         std::cout << "I got " << client_map.get(parsedArray[1].text).value_or("$-1\r\n") << std::endl;
         reply = "+OK\r\n";
 
