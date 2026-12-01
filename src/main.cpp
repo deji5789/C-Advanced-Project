@@ -162,7 +162,7 @@ void handleClient(int client_socket, ThreadSafeMap<std::string, std::string>& cl
         reply = "+OK\r\n";
 
       }else if (parsedReplyCommand.text == "GET"){
-        // std::cout << "I got " << client_map.get(parsedArray[1].text).value_or("$-1\r\n") << std::endl;
+        std::cout << "I got " << client_map.get(parsedArray[1].text).value_or("$-1\r\n") << std::endl;
         reply = convertStringToBulkString(client_map.get(parsedArray[1].text).value_or("\r\n"));
     
       }else{
