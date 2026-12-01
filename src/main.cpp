@@ -238,7 +238,7 @@ int main(int argc, char **argv) {
 
     ThreadSafeMap<std::string, std::string> client_map;
     // A thread is created for each connection
-    std::thread clientThread(handleClient, client_socket, client_map);
+    std::thread clientThread(handleClient, client_socket, std::ref(client_map));
 
     // separates the execution thread from its std::thread object, allowing it to run independently in the background
     clientThread.detach();
