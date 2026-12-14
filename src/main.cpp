@@ -202,6 +202,8 @@ std::string setCommand(ThreadSafeMap<std::string, std::string>& client_map, Thre
   std::string value =  parsedArray[2];
   std::string expType = parsedArray[3];
   int expLength = std::stoi(parsedArray[4]);
+
+  std::cout << key << value << expType << std::endl;
   client_map.set(key,value);
   // 1. Get the current time point from the system clock
   auto now = std::chrono::system_clock::now();
