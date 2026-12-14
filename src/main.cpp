@@ -32,10 +32,7 @@
 #include <vector>
 
 
-struct ClientContext {
-    ThreadSafeMap<std::string, std::string> client_map;
-    ThreadSafeMap<std::string, long long> expiry_map;
-};
+
 
 template <typename K, typename V>
 class ThreadSafeMap {
@@ -118,6 +115,11 @@ public:
         std::shared_lock lock(mutex_);
         return map_.size();
     }
+};
+
+struct ServerContext {
+    ThreadSafeMap<std::string, std::string> client_map;
+    ThreadSafeMap<std::string, long long> expiry_map;
 };
 
 std::vector<std::string> parse(std::string message, int& startPostion);
@@ -254,7 +256,7 @@ std::string getCommand(ThreadSafeMap<std::string, std::string>& client_map, Thre
   }
 }
 
-void handleClient(int client_socket, ClientContext& threadContext){
+void handleClient(int client_socket, ServerContext& threadContext){
     // 6. Receive data from the client and send a reply
     char buffer[1024] = {0};
     int received = 1;
@@ -365,7 +367,7 @@ int main(int argc, char **argv) {
     // ThreadSafeMap<std::string, std::string> client_map;
     // ThreadSafeMap<std::string, long long> expiry_map;
 
-    ClientContext threadContext;
+    ServerContext threadContext;
     // A thread is created for each connection
     //std::thread clientThread(handleClient, client_socket, std::ref(client_map),std::ref(expiry_map));
     std::thread clientThread(handleClient, client_socket, std::ref(threadContext));
