@@ -30,6 +30,10 @@
 #include <unordered_map>
 #include <utility>
 #include <vector>
+// struct RespValue {
+//     std::string text;
+//     int length;
+// };
 
 template <typename K, typename V>
 class ThreadSafeMap {
@@ -114,12 +118,7 @@ public:
     }
 };
 
-struct RespValue {
-    std::string text;
-    int length;
-};
-
-std::vector<RespValue> parse(std::string message, int& startPostion);
+std::vector<std::string> parse(std::string message, int& startPostion);
 
 std::string readLine(std::string message, int& startPostion){
   int endPosition = message.find("\r\n", startPostion);
@@ -128,31 +127,28 @@ std::string readLine(std::string message, int& startPostion){
   return result; 
 }
 
-
-
 // Determine the number of elements from the RESP String
-std::vector<RespValue> parseArray(std::string message, int& postion){
+std::vector<std::string> parseArray(std::string message, int& postion){
 
   //Determine the array Length
   int count = std::stoi(readLine(message, postion));
 
   //Initialize vector of commands. For Example ["ECHO", "hey"]
-  std::vector<RespValue> resp_array(count);
+  std::vector<std::string> resp_array(count);
   
   for (int i = 0; i < count; ++i)
   {
-    std::vector<RespValue> parseResult = parse(message, postion);
+    std::vector<std::string> parseResult = parse(message, postion);
     resp_array[i] = parseResult[0];
 
     
-    std::cout << "element" << i << "=" << resp_array[i].text << std::endl;
+    // std::cout << "element" << i << "=" << resp_array[i].text << std::endl;
   }
   return resp_array;
 }
 
-
 // Pareses the Bulk String
-std::vector<RespValue>  parseBulkString(std::string message, int& postion){
+std::vector<std::string>  parseBulkString(std::string message, int& postion){
   
   //Determines the length of the bulk string
   int bulkStringLength = std::stoi(readLine(message, postion));
@@ -160,14 +156,13 @@ std::vector<RespValue>  parseBulkString(std::string message, int& postion){
   //Retrieves the Bulk String
   std::string bulkMessage = message.substr(postion,bulkStringLength);
   postion = postion + bulkStringLength + 2;
-  RespValue RespBulkMessage = {bulkMessage, bulkStringLength};
-  std::vector<RespValue> parseResult = {RespBulkMessage};
+  // std::string RespBulkMessage = bulkMessage;
+  std::vector<std::string> parseResult = {bulkMessage};
   return parseResult;
 }
 
-
 // Parses the Incoming Message 
-std::vector<RespValue> parse(std::string message, int& postion){
+std::vector<std::string> parse(std::string message, int& postion){
 
   char prefix = message[postion];
   postion = postion + 1;
@@ -185,8 +180,8 @@ std::vector<RespValue> parse(std::string message, int& postion){
 
   
   // Return a default message
-  RespValue defaultMessage = {"+PONG\r\n", 5};
-  std::vector<RespValue> defaultRespValue = {defaultMessage};
+  std::string defaultMessage = "+PONG\r\n";
+  std::vector<std::string> defaultRespValue = {defaultMessage};
   return defaultRespValue;
 
   
@@ -202,7 +197,51 @@ std::string convertStringToBulkString(std::string parsedReply){
   return result;
 }
 
-void handleClient(int client_socket, ThreadSafeMap<std::string, std::string>& client_map){
+std::string setCommand(ThreadSafeMap<std::string, std::string>& client_map, ThreadSafeMap<std::string, long long>& expiry_map, std::vector<std::string> parsedArray){
+  std::string key =  parsedArray[1];
+  std::string value =  parsedArray[2];
+  std::string expType = parsedArray[3];
+  int expLength = std::stoi(parsedArray[4]);
+  client_map.set(key,value);
+  // 1. Get the current time point from the system clock
+  auto now = std::chrono::system_clock::now();
+
+  // 2. Convert it to a duration since the Unix epoch (Jan 1, 1970) in milliseconds
+  long long ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+        now.time_since_epoch()
+    ).count();
+
+  if (expType == "EX"){
+    expiry_map.set(key, ms + (expLength * 1000));
+     
+  }else if(expType == "PX"){
+    expiry_map.set(key, ms + expLength);
+  }
+  return "+OK\r\n";
+}
+
+
+std::string getCommand(ThreadSafeMap<std::string, std::string>& client_map, ThreadSafeMap<std::string, long long>& expiry_map, std::vector<std::string> parsedArray){
+  std::string key =  parsedArray[1];
+  std::string value = client_map.get(parsedArray[1]).value_or("\r\n");
+  // 1. Get the current time point from the system clock
+  auto now = std::chrono::system_clock::now();
+
+  // 2. Convert it to a duration since the Unix epoch (Jan 1, 1970) in milliseconds
+  long long ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+        now.time_since_epoch()
+    ).count();
+
+  long long expiryTime = expiry_map.get(key).value_or(ms+1);
+
+  if (ms > expiryTime){
+    return "$-1\r\n";
+  }else{
+    return convertStringToBulkString(value);
+  }
+}
+
+void handleClient(int client_socket, ThreadSafeMap<std::string, std::string>& client_map,ThreadSafeMap<std::string, long long>& expiry_map ){
     // 6. Receive data from the client and send a reply
     char buffer[1024] = {0};
     int received = 1;
@@ -212,31 +251,27 @@ void handleClient(int client_socket, ThreadSafeMap<std::string, std::string>& cl
       received = recv(client_socket, buffer, sizeof(buffer), 0);
       // const char* reply = "+PONG\r\n"; // std::string message = std::string str(buffer); // const char* reply = parse(buffer);
 
-      //Convert the Char buffer array to a string so it is easier to manipulate for parsing
+      //Convert the Char buffer array to a string so it is easier to manipulate for parsings
       std::string msg(buffer, received);
 
       // std::cout << "Message " << msg << std::endl;
       int startPostion = 0;
-      std::vector<RespValue> parsedArray = parse(msg,startPostion);
-      RespValue parsedReplyCommand = parsedArray[0];
-      // ThreadSafeMap<std::string, std::string> client_map;
+      std::vector<std::string> parsedArray = parse(msg,startPostion);
+      std::string parsedReplyCommand = parsedArray[0];
       const char* reply_cstr;
       std::string reply;
       
-      
 
-      if(parsedReplyCommand.text == "ECHO") {
-        reply = convertStringToBulkString(parsedArray[1].text);
+      if(parsedReplyCommand == "ECHO") {
+        reply = convertStringToBulkString(parsedArray[1]);
       
-      }else if (parsedReplyCommand.text == "SET"){
-        client_map.set(parsedArray[1].text,parsedArray[2].text);
-        std::cout << "I got " << client_map.get(parsedArray[1].text).value_or("$-1\r\n") << std::endl;
-        reply = "+OK\r\n";
+      }else if (parsedReplyCommand == "SET"){
+        //client_map.set(parsedArray[1].text,parsedArray[2].text);
+        reply = setCommand(client_map,expiry_map, parsedArray);
 
-      }else if (parsedReplyCommand.text == "GET"){
-        std::cout << "I got " << client_map.get(parsedArray[1].text).value_or("\r\n") << std::endl;
-        reply = convertStringToBulkString(client_map.get(parsedArray[1].text).value_or("\r\n"));
-    
+      }else if (parsedReplyCommand == "GET"){
+        //reply = convertStringToBulkString(client_map.get(parsedArray[1].text).value_or("\r\n"));
+        reply = getCommand(client_map,expiry_map, parsedArray);
       }else{
         reply = "+PONG\r\n";
       }
@@ -312,8 +347,9 @@ int main(int argc, char **argv) {
     }
 
     ThreadSafeMap<std::string, std::string> client_map;
+    ThreadSafeMap<std::string, long long> expiry_map;
     // A thread is created for each connection
-    std::thread clientThread(handleClient, client_socket, std::ref(client_map));
+    std::thread clientThread(handleClient, client_socket, std::ref(client_map),std::ref(expiry_map));
 
     // separates the execution thread from its std::thread object, allowing it to run independently in the background
     clientThread.detach();
