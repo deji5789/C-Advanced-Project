@@ -200,24 +200,28 @@ std::string convertStringToBulkString(std::string parsedReply){
 std::string setCommand(ThreadSafeMap<std::string, std::string>& client_map, ThreadSafeMap<std::string, long long>& expiry_map, std::vector<std::string> parsedArray){
   std::string key =  parsedArray[1];
   std::string value =  parsedArray[2];
-  std::string expType = parsedArray[3];
-  int expLength = std::stoi(parsedArray[4]);
-
-  std::cout << key << value << expType << std::endl;
   client_map.set(key,value);
-  // 1. Get the current time point from the system clock
-  auto now = std::chrono::system_clock::now();
 
-  // 2. Convert it to a duration since the Unix epoch (Jan 1, 1970) in milliseconds
-  long long ms = std::chrono::duration_cast<std::chrono::milliseconds>(
-        now.time_since_epoch()
-    ).count();
+  if (parsedArray.size() > 3){
+    std::string expType = parsedArray[3];
+    int expLength = std::stoi(parsedArray[4]);
+      // std::cout << key << value << expType << std::endl;
 
-  if (expType == "EX"){
-    expiry_map.set(key, ms + (expLength * 1000));
-     
-  }else if(expType == "PX"){
-    expiry_map.set(key, ms + expLength);
+    // 1. Get the current time point from the system clock
+    auto now = std::chrono::system_clock::now();
+
+    // 2. Convert it to a duration since the Unix epoch (Jan 1, 1970) in milliseconds
+    long long ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+          now.time_since_epoch()
+      ).count();
+
+    if (expType == "EX"){
+      expiry_map.set(key, ms + (expLength * 1000));
+      
+    }else if(expType == "PX"){
+      expiry_map.set(key, ms + expLength);
+    }
+
   }
   return "+OK\r\n";
 }
