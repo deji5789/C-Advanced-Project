@@ -228,6 +228,7 @@ std::string setCommand(ThreadSafeMap<std::string, std::string>& client_map, Thre
 
 
 std::string getCommand(ThreadSafeMap<std::string, std::string>& client_map, ThreadSafeMap<std::string, long long>& expiry_map, std::vector<std::string> parsedArray){
+  std::cout << "Run Get Command" <<std::endl;
   std::string key =  parsedArray[1];
   std::string value = client_map.get(key).value_or("\r\n");
   std::cout << "get value = " << value << std::endl;
@@ -282,7 +283,7 @@ void handleClient(int client_socket, ThreadSafeMap<std::string, std::string>& cl
 
       }else if (parsedReplyCommand == "GET"){
         //reply = convertStringToBulkString(client_map.get(parsedArray[1].text).value_or("\r\n"));
-        std::cout << "Run Get Command" <<std::endl;
+        
         reply = getCommand(client_map,expiry_map, parsedArray);
       }else{
         reply = "+PONG\r\n";
