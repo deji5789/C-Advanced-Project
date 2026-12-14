@@ -277,10 +277,12 @@ void handleClient(int client_socket, ThreadSafeMap<std::string, std::string>& cl
       
       }else if (parsedReplyCommand == "SET"){
         //client_map.set(parsedArray[1].text,parsedArray[2].text);
+        std::cout << "Run SET Command" <<std::endl;
         reply = setCommand(client_map,expiry_map, parsedArray);
 
       }else if (parsedReplyCommand == "GET"){
         //reply = convertStringToBulkString(client_map.get(parsedArray[1].text).value_or("\r\n"));
+        std::cout << "Run Get Command" <<std::endl;
         reply = getCommand(client_map,expiry_map, parsedArray);
       }else{
         reply = "+PONG\r\n";
