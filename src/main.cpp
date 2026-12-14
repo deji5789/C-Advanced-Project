@@ -225,7 +225,7 @@ std::string setCommand(ThreadSafeMap<std::string, std::string>& client_map, Thre
 
 std::string getCommand(ThreadSafeMap<std::string, std::string>& client_map, ThreadSafeMap<std::string, long long>& expiry_map, std::vector<std::string> parsedArray){
   std::string key =  parsedArray[1];
-  std::string value = client_map.get(parsedArray[1]).value_or("\r\n");
+  std::string value = client_map.get(key).value_or("\r\n");
   // 1. Get the current time point from the system clock
   auto now = std::chrono::system_clock::now();
 
@@ -235,6 +235,9 @@ std::string getCommand(ThreadSafeMap<std::string, std::string>& client_map, Thre
     ).count();
 
   long long expiryTime = expiry_map.get(key).value_or(ms+1);
+
+  std::cout << "ms = " << ms << "\n";
+  std::cout << "This line is running" << std::endl;
 
   if (ms > expiryTime){
     return "$-1\r\n";
