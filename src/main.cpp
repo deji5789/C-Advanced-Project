@@ -30,10 +30,12 @@
 #include <unordered_map>
 #include <utility>
 #include <vector>
-// struct RespValue {
-//     std::string text;
-//     int length;
-// };
+
+
+struct ClientContext {
+    ThreadSafeMap<std::string, std::string> client_map;
+    ThreadSafeMap<std::string, long long> expiry_map;
+};
 
 template <typename K, typename V>
 class ThreadSafeMap {
@@ -252,7 +254,7 @@ std::string getCommand(ThreadSafeMap<std::string, std::string>& client_map, Thre
   }
 }
 
-void handleClient(int client_socket, ThreadSafeMap<std::string, std::string>& client_map,ThreadSafeMap<std::string, long long>& expiry_map ){
+void handleClient(int client_socket, ClientContext& threadContext){
     // 6. Receive data from the client and send a reply
     char buffer[1024] = {0};
     int received = 1;
@@ -279,12 +281,12 @@ void handleClient(int client_socket, ThreadSafeMap<std::string, std::string>& cl
       }else if (parsedReplyCommand == "SET"){
         //client_map.set(parsedArray[1].text,parsedArray[2].text);
         std::cout << "Run SET Command" <<std::endl;
-        reply = setCommand(client_map,expiry_map, parsedArray);
+        reply = setCommand(threadContext.client_map,threadContext.expiry_map, parsedArray);
 
       }else if (parsedReplyCommand == "GET"){
         //reply = convertStringToBulkString(client_map.get(parsedArray[1].text).value_or("\r\n"));
         
-        reply = getCommand(client_map,expiry_map, parsedArray);
+        reply = getCommand(threadContext.client_map,threadContext.expiry_map, parsedArray);
       }else{
         reply = "+PONG\r\n";
       }
@@ -295,6 +297,7 @@ void handleClient(int client_socket, ThreadSafeMap<std::string, std::string>& cl
 
     
 }
+
 
 
 int main(int argc, char **argv) {
@@ -359,10 +362,13 @@ int main(int argc, char **argv) {
         continue; // Keep the server running even if one connection fails
     }
 
-    ThreadSafeMap<std::string, std::string> client_map;
-    ThreadSafeMap<std::string, long long> expiry_map;
+    // ThreadSafeMap<std::string, std::string> client_map;
+    // ThreadSafeMap<std::string, long long> expiry_map;
+
+    ClientContext threadContext;
     // A thread is created for each connection
-    std::thread clientThread(handleClient, client_socket, std::ref(client_map),std::ref(expiry_map));
+    //std::thread clientThread(handleClient, client_socket, std::ref(client_map),std::ref(expiry_map));
+    std::thread clientThread(handleClient, client_socket, std::ref(threadContext));
 
     // separates the execution thread from its std::thread object, allowing it to run independently in the background
     clientThread.detach();
