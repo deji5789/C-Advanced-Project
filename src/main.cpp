@@ -230,6 +230,7 @@ std::string setCommand(ThreadSafeMap<std::string, std::string>& client_map, Thre
 std::string getCommand(ThreadSafeMap<std::string, std::string>& client_map, ThreadSafeMap<std::string, long long>& expiry_map, std::vector<std::string> parsedArray){
   std::string key =  parsedArray[1];
   std::string value = client_map.get(key).value_or("\r\n");
+  std::cout << "get value = " << value << std::endl;
   // 1. Get the current time point from the system clock
   auto now = std::chrono::system_clock::now();
 
