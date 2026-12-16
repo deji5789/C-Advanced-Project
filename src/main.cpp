@@ -277,7 +277,7 @@ std::string lrangeCommand(std::vector<std::string> &list_key, const std::vector<
   std::cout << "List Size" << list_key.size() << std::endl;
 
   if (list_key.empty() ){
-    return "$-1\r\n";
+    return "*0\r\n";
   }
 
   int startIndex = std::stoi(parsedArray[2]);
@@ -288,11 +288,11 @@ std::string lrangeCommand(std::vector<std::string> &list_key, const std::vector<
   // }
   
   if (startIndex > stopIndex){
-    return "*-1\r\n";
+    return "*0\r\n";
   }
 
   if (startIndex >= list_key.size()){
-    return "*-1\r\n";
+    return "*0\r\n";
   }
 
 
