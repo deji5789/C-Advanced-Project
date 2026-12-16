@@ -273,6 +273,45 @@ std::string rpushCommand(std::vector<std::string> &list_key, const std::vector<s
 
 }
 
+std::string lpushCommand(std::vector<std::string> &list_key, const std::vector<std::string> &parsedArray){
+
+  if (list_key.empty() ){
+    return "$-1\r\n";
+  }
+
+  int startIndex = std::stoi(parsedArray[2]);
+  int stopIndex = std::stoi(parsedArray[3]);
+
+  if (startIndex >= list_key.size()){
+    return "$-1\r\n";
+  }
+
+
+  if (startIndex > stopIndex){
+    return "$-1\r\n";
+  }
+
+  if (stopIndex > list_key.size()){
+    stopIndex = list_key.size();
+  }
+
+  int respArraySize = stopIndex - startIndex + 1;
+
+  // *<number-of-elements>\r\n<element-1>...<element-n>
+  // $<length>\r\n<data>\r\n
+  // *2\r\n $5\r\nhello\r\n $5\r\nworld\r\n
+
+  std::string respArray = "*" + std::to_string(respArraySize) + "\r\n";
+
+  for (size_t i = startIndex; i < stopIndex+1; i++)
+  {
+    /* code */
+    respArray = respArray + "$" + std::to_string(parsedArray[i].length()) + "\r\n" + parsedArray[i] + "\r\n";
+  }
+  
+  return respArray;
+}
+
 void handleClient(int client_socket, SharedState& shared_state){
     // 6. Receive data from the client and send a reply
     char buffer[1024] = {0};
@@ -302,7 +341,10 @@ void handleClient(int client_socket, SharedState& shared_state){
         reply = getCommand(shared_state.client_map,shared_state.expiry_map, parsedArray);
       }else if (parsedReplyCommand == "RPUSH"){
         reply = rpushCommand(shared_state.list_key, parsedArray);
-      }else{
+      }else if (parsedReplyCommand == "LPUSH"){
+        reply = lpushCommand(shared_state.list_key, parsedArray);
+      }
+      else{
         reply = "+PONG\r\n";
       }
 
