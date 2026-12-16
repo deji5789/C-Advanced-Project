@@ -261,7 +261,12 @@ std::string getCommand(ThreadSafeMap<std::string, std::string>& client_map, Thre
 }
 
 std::string rpushCommand(std::vector<std::string> &list_key, const std::vector<std::string> &parsedArray){
-  list_key.push_back(parsedArray[2]);
+
+  for (size_t i = 2; i < parsedArray.size(); i++)
+  {
+    list_key.push_back(parsedArray[i]);
+  }
+  
   std::string elementSize = ":"  + std::to_string(list_key.size()) + "\r\n";
   return elementSize;
 
