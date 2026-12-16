@@ -274,10 +274,8 @@ std::string rpushCommand(std::vector<std::string> &list_key, const std::vector<s
 }
 
 std::string lrangeCommand(std::vector<std::string> &list_key, const std::vector<std::string> &parsedArray){
-  std::cout << "Line Run" << std::endl;
-
+  
   if (list_key.empty() ){
-    std::cout << "Line Run" << std::endl;
     return "$-1\r\n";
   }
 
@@ -346,7 +344,7 @@ void handleClient(int client_socket, SharedState& shared_state){
       }else if (parsedReplyCommand == "RPUSH"){
         reply = rpushCommand(shared_state.list_key, parsedArray);
       }else if (parsedReplyCommand == "LRANGE"){
-        reply = lpushCommand(shared_state.list_key, parsedArray);
+        reply = lrangeCommand(shared_state.list_key, parsedArray);
       }
       else{
         reply = "+PONG\r\n";
