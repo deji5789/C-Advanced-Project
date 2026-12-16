@@ -304,10 +304,10 @@ std::string lrangeCommand(std::vector<std::string> &list_key, const std::vector<
   std::string respArray = "*" + std::to_string(respArraySize) + "\r\n";
   std::cout << "Resp Array =" << respArray << std::endl;
 
-  for (size_t i = startIndex + 2; i < stopIndex+2; i++)
+  for (size_t i = startIndex; i < stopIndex+1; i++)
   {
     /* code */
-    respArray = respArray + "$" + std::to_string(parsedArray[i].length()) + "\r\n" + parsedArray[i] + "\r\n";
+    respArray = respArray + "$" + std::to_string(list_key[i].length()) + "\r\n" + list_key[i] + "\r\n";
   }
   
   std::cout << "Resp Array =" << respArray << std::endl;
