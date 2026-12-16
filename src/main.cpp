@@ -276,6 +276,7 @@ std::string rpushCommand(std::vector<std::string> &list_key, const std::vector<s
 std::string lpushCommand(std::vector<std::string> &list_key, const std::vector<std::string> &parsedArray){
 
   if (list_key.empty() ){
+    std::cout << "Line Run" << std::endl;
     return "$-1\r\n";
   }
 
