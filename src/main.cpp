@@ -240,14 +240,17 @@ std::string getCommand(ThreadSafeMap<std::string, std::string>& client_map, Thre
   // 1. Get the current time point from the system clock
   auto now = std::chrono::system_clock::now();
 
+  std::cout << "Line Runs" << std::endl;
+
   // 2. Convert it to a duration since the Unix epoch (Jan 1, 1970) in milliseconds
   long long ms = std::chrono::duration_cast<std::chrono::milliseconds>(
         now.time_since_epoch()
     ).count();
 
+  std::cout << "ms =" << ms << std::endl;
   long long expiryTime = expiry_map.get(key).value_or(ms+10000);
 
-  std::cout << "ms = " << ms << "\n";
+
   std::cout << "Expiry Time = " << expiryTime << std::endl;
 
   if (ms > expiryTime){
