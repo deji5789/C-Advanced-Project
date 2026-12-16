@@ -299,7 +299,7 @@ std::string lrangeCommand(std::vector<std::string> &list_key, const std::vector<
 
 
   if (stopIndex > list_key.size()){
-    stopIndex = list_key.size();
+    stopIndex = list_key.size()-1;
   }
 
   int respArraySize = stopIndex - startIndex + 1;
@@ -309,7 +309,7 @@ std::string lrangeCommand(std::vector<std::string> &list_key, const std::vector<
   // *2\r\n $5\r\nhello\r\n $5\r\nworld\r\n
 
   std::string respArray = "*" + std::to_string(respArraySize) + "\r\n";
-  std::cout << "Resp Array =" << respArray << std::endl;
+ 
 
   for (size_t i = startIndex; i < stopIndex+1; i++)
   {
@@ -317,7 +317,7 @@ std::string lrangeCommand(std::vector<std::string> &list_key, const std::vector<
     respArray = respArray + "$" + std::to_string(list_key[i].length()) + "\r\n" + list_key[i] + "\r\n";
   }
   
-  std::cout << "Resp Array =" << respArray << std::endl;
+
   return respArray;
 }
 
