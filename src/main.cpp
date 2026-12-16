@@ -248,7 +248,7 @@ std::string getCommand(ThreadSafeMap<std::string, std::string>& client_map, Thre
   long long expiryTime = expiry_map.get(key).value_or(ms+10000);
 
   std::cout << "ms = " << ms << "\n";
-  std::cout << "Get Content = " << client_map.get(key).value_or("\r\n") << std::endl;
+  std::cout << "Expiry Time = " << expiryTime << std::endl;
 
   if (ms > expiryTime){
     return "$-1\r\n";
