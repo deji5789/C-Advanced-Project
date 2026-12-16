@@ -309,6 +309,7 @@ std::string lpushCommand(std::vector<std::string> &list_key, const std::vector<s
     respArray = respArray + "$" + std::to_string(parsedArray[i].length()) + "\r\n" + parsedArray[i] + "\r\n";
   }
   
+  std::cout << "Resp Array =" << respArray << std::endl;
   return respArray;
 }
 
