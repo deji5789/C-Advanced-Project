@@ -302,6 +302,7 @@ std::string lpushCommand(std::vector<std::string> &list_key, const std::vector<s
   // *2\r\n $5\r\nhello\r\n $5\r\nworld\r\n
 
   std::string respArray = "*" + std::to_string(respArraySize) + "\r\n";
+  std::cout << "Resp Array =" << respArray << std::endl;
 
   for (size_t i = startIndex; i < stopIndex+1; i++)
   {
