@@ -274,7 +274,8 @@ std::string rpushCommand(std::vector<std::string> &list_key, const std::vector<s
 }
 
 std::string lrangeCommand(std::vector<std::string> &list_key, const std::vector<std::string> &parsedArray){
-  
+  std::cout << "List Size" << list_key.size() << std::endl;
+
   if (list_key.empty() ){
     return "$-1\r\n";
   }
