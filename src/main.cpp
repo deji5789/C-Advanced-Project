@@ -283,9 +283,9 @@ std::string lrangeCommand(std::vector<std::string> &list_key, const std::vector<
   int startIndex = std::stoi(parsedArray[2]);
   int stopIndex = std::stoi(parsedArray[3]);
 
-  if (stopIndex == 0 ){
-    stopIndex = startIndex;
-  }
+  // if (stopIndex == 0 ){
+  //   stopIndex = startIndex;
+  // }
   
   if (startIndex > stopIndex){
     return "$-1\r\n";
