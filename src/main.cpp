@@ -288,11 +288,11 @@ std::string lrangeCommand(std::vector<std::string> &list_key, const std::vector<
   // }
   
   if (startIndex > stopIndex){
-    return "$-1\r\n";
+    return "*-1\r\n";
   }
 
   if (startIndex >= list_key.size()){
-    return "$-1\r\n";
+    return "*-1\r\n";
   }
 
 
