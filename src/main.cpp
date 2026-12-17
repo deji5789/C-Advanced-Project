@@ -115,12 +115,18 @@ public:
         std::shared_lock lock(mutex_);
         return map_.size();
     }
+
+    bool contains(const K& key) const {
+        std::shared_lock<std::shared_mutex> lock(mutex_);
+        return map_.find(key) != map_.end();
+    }
+
 };
 
 struct SharedState {
     ThreadSafeMap<std::string, std::string> client_map;
     ThreadSafeMap<std::string, long long> expiry_map;
-    std::vector<std::string> list_key;
+    ThreadSafeMap<std::string, std::vector<std::string>> listKey_map;
 };
 
 std::vector<std::string> parse(std::string message, int& startPostion);
@@ -260,23 +266,32 @@ std::string getCommand(ThreadSafeMap<std::string, std::string>& client_map, Thre
   }
 }
 
-std::string rpushCommand(std::vector<std::string> &list_key, const std::vector<std::string> &parsedArray){
+std::string rpushCommand(ThreadSafeMap<std::string, std::vector<std::string>> &listKey_map, const std::vector<std::string> &parsedArray){
 
+  std::string list_key = parsedArray[1];
+  std::vector<std::string> new_list;
+  if (!listKey_map.contains(list_key)){
+    listKey_map.set(list_key,new_list);
+  }
+
+  std::vector<std::string> rpush_list = listKey_map.get(list_key).value_or(std::vector<std::string>{});
+  
   for (size_t i = 2; i < parsedArray.size(); i++)
   {
-    list_key.push_back(parsedArray[i]);
+    rpush_list.push_back(parsedArray[i]);
   }
-  
-  std::string elementSize = ":"  + std::to_string(list_key.size()) + "\r\n";
-  return elementSize;
 
+  listKey_map.set(list_key, rpush_list);
+  
+  std::string elementSize = ":"  + std::to_string(rpush_list.size()) + "\r\n";
+  return elementSize;
 
 }
 
-std::string lrangeCommand(std::vector<std::string> &list_key, const std::vector<std::string> &parsedArray){
-  std::cout << "List Size" << list_key.size() << std::endl;
-
-  if (list_key.empty() ){
+std::string lrangeCommand(ThreadSafeMap<std::string, std::vector<std::string>> &listKey_map, const std::vector<std::string> &parsedArray){
+  //std::cout << "List Size" << list_key.size() << std::endl;
+  std::vector<std::string> lrange_list = listKey_map.get(parsedArray[1]).value_or(std::vector<std::string>{});
+  if (lrange_list.empty() ){
     return "*0\r\n";
   }
 
@@ -291,15 +306,13 @@ std::string lrangeCommand(std::vector<std::string> &list_key, const std::vector<
     return "*0\r\n";
   }
 
-  if (startIndex >= list_key.size()){
+  if (startIndex >= lrange_list.size()){
     return "*0\r\n";
   }
 
 
-
-
-  if (stopIndex > list_key.size()){
-    stopIndex = list_key.size()-1;
+  if (stopIndex > lrange_list.size()){
+    stopIndex = lrange_list.size()-1;
   }
 
   int respArraySize = stopIndex - startIndex + 1;
@@ -314,7 +327,7 @@ std::string lrangeCommand(std::vector<std::string> &list_key, const std::vector<
   for (size_t i = startIndex; i < stopIndex+1; i++)
   {
     /* code */
-    respArray = respArray + "$" + std::to_string(list_key[i].length()) + "\r\n" + list_key[i] + "\r\n";
+    respArray = respArray + "$" + std::to_string(lrange_list[i].length()) + "\r\n" + lrange_list[i] + "\r\n";
   }
   
 
@@ -349,9 +362,9 @@ void handleClient(int client_socket, SharedState& shared_state){
       }else if (parsedReplyCommand == "GET"){        
         reply = getCommand(shared_state.client_map,shared_state.expiry_map, parsedArray);
       }else if (parsedReplyCommand == "RPUSH"){
-        reply = rpushCommand(shared_state.list_key, parsedArray);
+        reply = rpushCommand(shared_state.listKey_map, parsedArray);
       }else if (parsedReplyCommand == "LRANGE"){
-        reply = lrangeCommand(shared_state.list_key, parsedArray);
+        reply = lrangeCommand(shared_state.listKey_map, parsedArray);
       }
       else{
         reply = "+PONG\r\n";
