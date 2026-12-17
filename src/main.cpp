@@ -298,9 +298,6 @@ std::string lrangeCommand(ThreadSafeMap<std::string, std::vector<std::string>> &
   int startIndex = std::stoi(parsedArray[2]);
   int stopIndex = std::stoi(parsedArray[3]);
 
-  // if (stopIndex == 0 ){
-  //   stopIndex = startIndex;
-  // }
   
   if (startIndex > stopIndex){
     return "*0\r\n";
