@@ -281,6 +281,10 @@ std::string rpushCommand(ThreadSafeMap<std::string, std::vector<std::string>> &l
     rpush_list.push_back(parsedArray[i]);
   }
 
+  for (const std::string& word : rpush_list) {
+        std::cout << word << '\n';
+  }
+
   listKey_map.set(list_key, rpush_list);
   
   std::string elementSize = ":"  + std::to_string(rpush_list.size()) + "\r\n";
