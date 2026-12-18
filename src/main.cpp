@@ -422,6 +422,8 @@ void handleClient(int client_socket, SharedState& shared_state){
         reply = rpushCommand(shared_state.listKey_map, parsedArray);
       }else if (parsedReplyCommand == "LRANGE"){
         reply = lrangeCommand(shared_state.listKey_map, parsedArray);
+      }else if (parsedReplyCommand == "LPUSH"){
+        reply = lpushCommand(shared_state.listKey_map, parsedArray);
       }
       else{
         reply = "+PONG\r\n";
