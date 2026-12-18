@@ -315,6 +315,8 @@ std::string lrangeCommand(ThreadSafeMap<std::string, std::vector<std::string>> &
   }
 
   
+
+  
   if (startIndex > stopIndex){
     return "*0\r\n";
   }
@@ -328,6 +330,10 @@ std::string lrangeCommand(ThreadSafeMap<std::string, std::vector<std::string>> &
     stopIndex = lrange_list.size()-1;
   }
 
+  std::cout << "Start Index" << startIndex << std::endl;
+
+  std::cout << "Stop Index" << stopIndex << std::endl;
+  
   int respArraySize = stopIndex - startIndex + 1;
 
   // *<number-of-elements>\r\n<element-1>...<element-n>
