@@ -299,11 +299,11 @@ std::string lrangeCommand(ThreadSafeMap<std::string, std::vector<std::string>> &
   int stopIndex = std::stoi(parsedArray[3]);
 
   if (startIndex < 0){
-    startIndex = lrange_list.size() -1;
+    startIndex = lrange_list.size() + stopIndex;
   }
 
   if (stopIndex < 0){
-    stopIndex = lrange_list.size() -1;
+    stopIndex = lrange_list.size() + stopIndex;
   }
   
   if (startIndex > stopIndex){
