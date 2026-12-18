@@ -320,7 +320,7 @@ std::string lrangeCommand(ThreadSafeMap<std::string, std::vector<std::string>> &
   if (stopIndex < 0){
     stopIndex = lrange_list.size() + stopIndex;
     if (stopIndex < 0){
-      startIndex = 0;
+      stopIndex = 0;
     }
   }
 
