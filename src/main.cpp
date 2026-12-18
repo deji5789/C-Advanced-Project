@@ -364,6 +364,33 @@ std::string lrangeCommand(ThreadSafeMap<std::string, std::vector<std::string>> &
   return respArray;
 }
 
+
+std::string lpushCommand(ThreadSafeMap<std::string, std::vector<std::string>> &listKey_map, const std::vector<std::string> &parsedArray){
+
+  std::string list_key = parsedArray[1];
+  std::vector<std::string> new_list;
+  if (!listKey_map.contains(list_key)){
+    listKey_map.set(list_key,new_list);
+  }
+
+  std::vector<std::string> rpush_list = listKey_map.get(list_key).value_or(std::vector<std::string>{});
+  
+  for (size_t i = 2; i < parsedArray.size(); i++)
+  {
+    rpush_list.insert(rpush_list.begin(), parsedArray[i]);
+  }
+
+  for (const std::string& word : rpush_list) {
+        std::cout << word << '\n';
+  }
+
+  listKey_map.set(list_key, rpush_list);
+  
+  std::string elementSize = ":"  + std::to_string(rpush_list.size()) + "\r\n";
+  return elementSize;
+
+}
+
 void handleClient(int client_socket, SharedState& shared_state){
     // 6. Receive data from the client and send a reply
     char buffer[1024] = {0};
