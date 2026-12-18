@@ -293,6 +293,7 @@ std::string rpushCommand(ThreadSafeMap<std::string, std::vector<std::string>> &l
 }
 
 std::string lrangeCommand(ThreadSafeMap<std::string, std::vector<std::string>> &listKey_map, const std::vector<std::string> &parsedArray){
+  std::cout << "LrangeCommand Running\n";
   //std::cout << "List Size" << list_key.size() << std::endl;
   std::vector<std::string> lrange_list = listKey_map.get(parsedArray[1]).value_or(std::vector<std::string>{});
   if (lrange_list.empty() ){
