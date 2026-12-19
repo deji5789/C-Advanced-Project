@@ -404,10 +404,7 @@ std::string lpopCommand(ThreadSafeMap<std::string, std::vector<std::string>> &li
     std::string first_elelment = std::move(existing_list.front());
     existing_list.erase(existing_list.begin());
     return convertStringToBulkString(first_elelment);
-
   }
-
-
 }
 
 
