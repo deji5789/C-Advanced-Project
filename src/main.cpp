@@ -397,15 +397,41 @@ std::string llenCommand(ThreadSafeMap<std::string, std::vector<std::string>> &li
 std::string lpopCommand(ThreadSafeMap<std::string, std::vector<std::string>> &listKey_map, const std::vector<std::string> &parsedArray){
 
   std::string list_key = parsedArray[1];
+  
   std::vector<std::string> existing_list = listKey_map.get(list_key).value_or(std::vector<std::string>{});
   if(existing_list.size() == 0){
     return "$-1\r\n";
+  }
+
+  int respArraySize;
+  if (parsedArray.size() > 2){
+    respArraySize = std::stoi(parsedArray[2]);
   }else{
+    respArraySize = 1;
+  }
+
+  // *<number-of-elements>\r\n<element-1>...<element-n>
+  // $<length>\r\n<data>\r\n
+  // *2\r\n $5\r\nhello\r\n $5\r\nworld\r\n
+
+  std::string respArray = "*" + std::to_string(respArraySize) + "\r\n";
+
+  for (size_t i = 0; i < respArraySize; i++)
+  {
     std::string first_elelment = std::move(existing_list.front());
     existing_list.erase(existing_list.begin());
-    listKey_map.set(list_key, existing_list);
-    return convertStringToBulkString(first_elelment);
+    respArray = respArray + "$" + std::to_string(first_elelment.length()) + "\r\n" + first_elelment + "\r\n";
   }
+
+  listKey_map.set(list_key, existing_list);
+  
+
+  
+
+
+
+
+  return respArray;
 }
 
 
