@@ -303,13 +303,6 @@ std::string lrangeCommand(ThreadSafeMap<std::string, std::vector<std::string>> &
   int startIndex = std::stoi(parsedArray[2]);
   int stopIndex = std::stoi(parsedArray[3]);
 
-  // if(startIndex > -lrange_list.size()){
-  //   startIndex = 0;
-  // }
-
-  // if(stopIndex > -lrange_list.size()){
-  //   stopIndex = 0;
-  // }
 
   if (startIndex < 0){
     startIndex = lrange_list.size() + startIndex;
@@ -401,6 +394,24 @@ std::string llenCommand(ThreadSafeMap<std::string, std::vector<std::string>> &li
 
 }
 
+std::string lpopCommand(ThreadSafeMap<std::string, std::vector<std::string>> &listKey_map, const std::vector<std::string> &parsedArray){
+
+  std::string list_key = parsedArray[1];
+  std::vector<std::string> existing_list = listKey_map.get(list_key).value_or(std::vector<std::string>{});
+  if(existing_list.size() == 0){
+    return "$-1\r\n";
+  }else{
+    std::string first_elelment = std::move(existing_list.front());
+    existing_list.erase(existing_list.begin());
+    return convertStringToBulkString(first_elelment);
+
+  }
+
+
+}
+
+
+
 void handleClient(int client_socket, SharedState& shared_state){
     // 6. Receive data from the client and send a reply
     char buffer[1024] = {0};
@@ -436,8 +447,9 @@ void handleClient(int client_socket, SharedState& shared_state){
         reply = lpushCommand(shared_state.listKey_map, parsedArray);
       }else if (parsedReplyCommand == "LLEN"){
         reply = llenCommand(shared_state.listKey_map, parsedArray);
-      }
-      else{
+      }else if (parsedReplyCommand == "LPOP"){
+        reply = lpopCommand(shared_state.listKey_map, parsedArray);
+      }else{
         reply = "+PONG\r\n";
       }
 
