@@ -391,6 +391,16 @@ std::string lpushCommand(ThreadSafeMap<std::string, std::vector<std::string>> &l
 
 }
 
+
+std::string llenCommand(ThreadSafeMap<std::string, std::vector<std::string>> &listKey_map, const std::vector<std::string> &parsedArray){
+
+  std::string list_key = parsedArray[1];
+  std::vector<std::string> new_list = listKey_map.get(list_key).value_or(std::vector<std::string>{});
+  std::string elementSize = ":"  + std::to_string(new_list.size()) + "\r\n";
+  return elementSize;
+
+}
+
 void handleClient(int client_socket, SharedState& shared_state){
     // 6. Receive data from the client and send a reply
     char buffer[1024] = {0};
@@ -424,6 +434,8 @@ void handleClient(int client_socket, SharedState& shared_state){
         reply = lrangeCommand(shared_state.listKey_map, parsedArray);
       }else if (parsedReplyCommand == "LPUSH"){
         reply = lpushCommand(shared_state.listKey_map, parsedArray);
+      }else if (parsedReplyCommand == "LLEN"){
+        reply = llenCommand(shared_state.listKey_map, parsedArray);
       }
       else{
         reply = "+PONG\r\n";
