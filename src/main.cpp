@@ -394,6 +394,9 @@ std::string llenCommand(ThreadSafeMap<std::string, std::vector<std::string>> &li
 
 }
 
+// std::string convertListtoRespArray(int respArraySize,const std::vector<std::string> &respList ){
+// }
+
 std::string lpopCommand(ThreadSafeMap<std::string, std::vector<std::string>> &listKey_map, const std::vector<std::string> &parsedArray){
 
   std::string list_key = parsedArray[1];
@@ -415,10 +418,11 @@ std::string lpopCommand(ThreadSafeMap<std::string, std::vector<std::string>> &li
   // *2\r\n $5\r\nhello\r\n $5\r\nworld\r\n
 
   std::string respArray = "*" + std::to_string(respArraySize) + "\r\n";
+  std::string first_elelment;
 
   for (size_t i = 0; i < respArraySize; i++)
   {
-    std::string first_elelment = std::move(existing_list.front());
+    first_elelment = std::move(existing_list.front());
     existing_list.erase(existing_list.begin());
     respArray = respArray + "$" + std::to_string(first_elelment.length()) + "\r\n" + first_elelment + "\r\n";
   }
@@ -426,10 +430,9 @@ std::string lpopCommand(ThreadSafeMap<std::string, std::vector<std::string>> &li
   listKey_map.set(list_key, existing_list);
   
 
-  
-
-
-
+  if (respArraySize == 1){
+    return convertStringToBulkString(first_elelment);
+  }
 
   return respArray;
 }
